@@ -6,7 +6,7 @@ import { LoadingState } from "../components/LoadingState";
 import { PageHeading } from "../components/PageHeading";
 import { StatusBadge } from "../components/StatusBadge";
 import { TextArea } from "../components/TextArea";
-import { generateProjectBrief } from "../services/requestService";
+import { exportProjectBrief, generateProjectBrief } from "../services/requestService";
 import "./ProjectBriefPage.css";
 
 const STATUS_META = {
@@ -289,11 +289,44 @@ export function ProjectBriefPage({
     }
   }
 
-  async function handleExport() {
+  async function handleExport(format) {
+    if (exportLockRef.current || isEditing) return;
+    exportLockRef.current = true;
+    setExportingFormat(format);
     setExportFeedback({
       type: "info",
-      message: "PDF and Word export will be available in Module 7.",
+      message:
+        format === "pdf"
+          ? "Your PDF is being prepared..."
+          : "Your Word document is being prepared...",
     });
+
+    try {
+      const filename = await exportProjectBrief(
+        briefData.request_id,
+        briefData,
+        format
+      );
+      setExportFeedback({
+        type: "success",
+        message:
+          format === "pdf"
+            ? `Your PDF (${filename}) has been downloaded successfully.`
+            : `Your Word document (${filename}) has been downloaded successfully.`,
+      });
+    } catch (err) {
+      setExportFeedback({
+        type: "error",
+        format,
+        message:
+          err instanceof Error && err.message
+            ? err.message
+            : "Unable to generate the document. Please try again.",
+      });
+    } finally {
+      exportLockRef.current = false;
+      setExportingFormat(null);
+    }
   }
 
   const activeBrief = isEditing ? draft : briefData;

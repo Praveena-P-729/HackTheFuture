@@ -1,6 +1,6 @@
-"""Project request intake, AI analysis, questions, and project brief API endpoints (Module 6)."""
+"""Project request intake, AI analysis, questions, brief, and export API endpoints (Module 7)."""
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Response, status
 
 from app.ai.analyzer import (
     AIProviderTimeoutError,
@@ -8,7 +8,7 @@ from app.ai.analyzer import (
     InvalidAIResponseError,
 )
 from app.schemas.analysis import AnalyzeAIResponse
-from app.schemas.brief import GenerateBriefRequest, GenerateBriefResponse
+from app.schemas.brief import GenerateBriefRequest, GenerateBriefResponse, ProjectBriefData
 from app.schemas.questions import (
     GenerateQuestionsRequest,
     GenerateQuestionsResponse,
@@ -20,8 +20,10 @@ from app.schemas.request import (
 )
 from app.services.analysis_service import analyze_project_requirements
 from app.services.brief_service import generate_project_brief
+from app.services.export_service import generate_docx_bytes, generate_pdf_bytes
 from app.services.question_service import generate_clarification_questions
 from app.services.request_service import receive_project_request
+from app.utils.filename import build_export_filename
 
 router = APIRouter()
 
@@ -207,3 +209,68 @@ def generate_brief_endpoint(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=str(exc),
         ) from exc
+
+
+@router.post(
+    "/{request_id}/export/pdf",
+    status_code=status.HTTP_200_OK,
+    summary="Export the latest saved project brief as a PDF document",
+    responses={
+        200: {"content": {"application/pdf": {}}, "description": "PDF file download."},
+        422: {"model": ErrorResponse, "description": "Invalid project brief payload."},
+        500: {"model": ErrorResponse, "description": "Failed to generate PDF."},
+    },
+)
+def export_brief_pdf(request_id: str, brief: ProjectBriefData) -> Response:
+    """Generate and return a downloadable PDF document."""
+    try:
+        pdf_bytes = generate_pdf_bytes(brief)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to generate the PDF document. Please try again.",
+        ) from exc
+
+    filename = build_export_filename(brief.project_title.value, "pdf")
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+        },
+    )
+
+
+@router.post(
+    "/{request_id}/export/docx",
+    status_code=status.HTTP_200_OK,
+    summary="Export the latest saved project brief as a Word (.docx) document",
+    responses={
+        200: {
+            "content": {
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            },
+            "description": "Word document file download.",
+        },
+        422: {"model": ErrorResponse, "description": "Invalid project brief payload."},
+        500: {"model": ErrorResponse, "description": "Failed to generate Word document."},
+    },
+)
+def export_brief_docx(request_id: str, brief: ProjectBriefData) -> Response:
+    """Generate and return a downloadable editable Word (.docx) document."""
+    try:
+        docx_bytes = generate_docx_bytes(brief)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to generate the Word document. Please try again.",
+        ) from exc
+
+    filename = build_export_filename(brief.project_title.value, "docx")
+    return Response(
+        content=docx_bytes,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+        },
+    )

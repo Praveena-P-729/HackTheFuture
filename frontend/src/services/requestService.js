@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../utils/constants";
 import { apiRequest } from "./apiClient";
 
 /**
@@ -131,4 +132,65 @@ export async function generateProjectBrief(
   }
 
   return response;
+}
+
+function parseFilenameFromHeader(headerValue, fallbackName) {
+  if (!headerValue) return fallbackName;
+  const match = headerValue.match(/filename="?([^"]+)"?/i);
+  return match && match[1] ? match[1] : fallbackName;
+}
+
+/**
+ * Download the latest saved project brief as a PDF or Word (.docx) document.
+ * @param {string} requestId
+ * @param {object} briefData
+ * @param {"pdf"|"docx"} format
+ * @returns {Promise<string>} Downloaded filename.
+ */
+export async function exportProjectBrief(requestId, briefData, format) {
+  const safeFormat = format === "docx" ? "docx" : "pdf";
+  const url = `${API_BASE_URL}/api/requests/${encodeURIComponent(requestId)}/export/${safeFormat}`;
+  const { userModified: _unused, ...cleanBrief } = briefData;
+
+  let response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(cleanBrief),
+    });
+  } catch {
+    throw new Error(
+      "Unable to reach the BriefReady backend server. Please verify the server is running and try again."
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Unable to generate the ${safeFormat.toUpperCase()} document. Please try again.`
+    );
+  }
+
+  const blob = await response.blob();
+  const fallbackName = `BriefReady_Project_Brief.${safeFormat}`;
+  const filename = parseFilenameFromHeader(
+    response.headers.get("Content-Disposition"),
+    fallbackName
+  );
+
+  const objectUrl = window.URL.createObjectURL(blob);
+  try {
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  } finally {
+    window.URL.revokeObjectURL(objectUrl);
+  }
+
+  return filename;
 }
