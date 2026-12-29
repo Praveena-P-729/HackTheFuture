@@ -1,8 +1,10 @@
 """FastAPI application entry point for BriefReady."""
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
+from app.api.requests import router as requests_router
 from app.api.router import api_router
 from app.config import get_settings
 
@@ -27,15 +29,32 @@ def create_application() -> FastAPI:
         allow_headers=["*"],
     )
 
+    @application.exception_handler(Exception)
+    async def unhandled_exception_handler(
+        _request: Request, _exc: Exception
+    ) -> JSONResponse:
+        """Return a safe error payload without exposing internal stack traces."""
+        return JSONResponse(
+            status_code=500,
+            content={
+                "success": False,
+                "message": "An unexpected server error occurred. Please try again later.",
+            },
+        )
+
     application.include_router(api_router, prefix=settings.api_v1_prefix)
+    application.include_router(
+        requests_router, prefix="/api/requests", tags=["Requests"]
+    )
 
     @application.get("/", tags=["Root"])
     def read_root() -> dict[str, str]:
-        """Basic root endpoint confirming the API service is running."""
+        """Return basic service metadata."""
         return {
             "service": settings.app_name,
             "version": settings.app_version,
-            "status": "running",
+            "docs": "/docs",
+            "health": f"{settings.api_v1_prefix}/health",
         }
 
     return application

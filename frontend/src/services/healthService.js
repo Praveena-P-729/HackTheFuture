@@ -5,5 +5,5 @@ import { apiRequest } from "./apiClient";
  * @returns {Promise<{status: string, service: string, version: string, environment: string, timestamp: string}>}
  */
 export function fetchHealthStatus() {
-  return apiRequest("/health");
+  return apiRequest("/api/v1/health");
 }

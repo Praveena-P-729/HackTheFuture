@@ -1,7 +1,13 @@
 export const APP_NAME = import.meta.env.VITE_APP_NAME || "BriefReady";
 export const APP_TAGLINE = "AI-Powered Project Requirement Clarification System";
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api/v1";
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
+
+export const MAX_REQUEST_LENGTH = 5000;
+
+export const SAMPLE_CLIENT_REQUEST =
+  "We need a modern web portal for our clinic where patients can book appointments online and doctors can view their daily schedule. It should be fast, easy to use on mobile, and send reminders. We want to launch sometime next month.";
 
 export const NAV_ITEMS = [
   {
