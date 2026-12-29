@@ -1,6 +1,6 @@
-"""Project request intake, AI analysis, questions, brief, and export API endpoints (Module 7)."""
+"""Project request intake, AI analysis, question generation, and brief API endpoints."""
 
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, HTTPException, Query, Response, status
 
 from app.ai.analyzer import (
     AIProviderTimeoutError,
@@ -21,6 +21,11 @@ from app.schemas.request import (
 from app.services.analysis_service import analyze_project_requirements
 from app.services.brief_service import generate_project_brief
 from app.services.export_service import generate_docx_bytes, generate_pdf_bytes
+from app.services.fallback_analyzer import (
+    run_rule_based_analysis,
+    run_rule_based_brief,
+    run_rule_based_questions,
+)
 from app.services.question_service import generate_clarification_questions
 from app.services.request_service import receive_project_request
 from app.utils.filename import build_export_filename
@@ -84,8 +89,17 @@ def analyze_project_request(payload: AnalyzeRequestPayload) -> AnalyzeRequestRes
         },
     },
 )
-def analyze_project_request_with_ai(payload: AnalyzeRequestPayload) -> AnalyzeAIResponse:
-    """Run evidence-based AI requirement extraction."""
+def analyze_project_request_with_ai(
+    payload: AnalyzeRequestPayload,
+    mode: str = Query(
+        default="ai",
+        pattern="^(ai|rule_based)$",
+        description="Analysis engine: 'ai' (default) or explicit 'rule_based' fallback.",
+    ),
+) -> AnalyzeAIResponse:
+    """Run evidence-based AI (or explicit rule-based) requirement extraction."""
+    if mode == "rule_based":
+        return run_rule_based_analysis(payload.project_request)
     try:
         return analyze_project_requirements(payload.project_request)
     except AIProviderUnavailableError as exc:
@@ -109,9 +123,9 @@ def analyze_project_request_with_ai(payload: AnalyzeRequestPayload) -> AnalyzeAI
     "/{request_id}/generate-questions",
     response_model=GenerateQuestionsResponse,
     status_code=status.HTTP_200_OK,
-    summary="Generate client clarification questions from analysis",
+    summary="Generate client clarification questions from Module 5 analysis",
     description=(
-        "Uses the original client request and structured requirement analysis to generate "
+        "Uses the original client request and structured Module 5 analysis to generate "
         "prioritised, non-duplicated clarification questions for the client."
     ),
     responses={
@@ -137,8 +151,15 @@ def analyze_project_request_with_ai(payload: AnalyzeRequestPayload) -> AnalyzeAI
 def generate_questions_endpoint(
     request_id: str,
     payload: GenerateQuestionsRequest,
+    mode: str = Query(
+        default="ai",
+        pattern="^(ai|rule_based)$",
+        description="Generation engine: 'ai' (default) or explicit 'rule_based' fallback.",
+    ),
 ) -> GenerateQuestionsResponse:
     """Generate prioritised client clarification questions."""
+    if mode == "rule_based":
+        return run_rule_based_questions(request_id, payload)
     try:
         return generate_clarification_questions(request_id, payload)
     except AIProviderUnavailableError as exc:
@@ -162,9 +183,9 @@ def generate_questions_endpoint(
     "/{request_id}/generate-brief",
     response_model=GenerateBriefResponse,
     status_code=status.HTTP_200_OK,
-    summary="Generate a structured project brief",
+    summary="Generate a structured project brief from Modules 3, 5, and 6",
     description=(
-        "Combines the original client request, requirement analysis, and "
+        "Combines the original client request, Module 5 analysis, and Module 6 "
         "clarification questions into a validated, editable structured project brief."
     ),
     responses={
@@ -190,8 +211,15 @@ def generate_questions_endpoint(
 def generate_brief_endpoint(
     request_id: str,
     payload: GenerateBriefRequest,
+    mode: str = Query(
+        default="ai",
+        pattern="^(ai|rule_based)$",
+        description="Generation engine: 'ai' (default) or explicit 'rule_based' fallback.",
+    ),
 ) -> GenerateBriefResponse:
     """Generate a structured, evidence-backed project brief."""
+    if mode == "rule_based":
+        return run_rule_based_brief(request_id, payload)
     try:
         return generate_project_brief(request_id, payload)
     except AIProviderUnavailableError as exc:

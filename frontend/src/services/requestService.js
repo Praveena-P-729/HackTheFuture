@@ -25,8 +25,9 @@ export async function analyzeProjectRequest(projectRequest) {
 /**
  * Submit a client project request for AI-powered requirement extraction.
  */
-export async function analyzeProjectRequirements(projectRequest) {
-  const response = await apiRequest("/api/requests/analyze-ai", {
+export async function analyzeProjectRequirements(projectRequest, mode = "ai") {
+  const query = mode === "rule_based" ? "?mode=rule_based" : "";
+  const response = await apiRequest(`/api/requests/analyze-ai${query}`, {
     method: "POST",
     body: JSON.stringify({ project_request: projectRequest }),
   });
@@ -45,12 +46,13 @@ export async function analyzeProjectRequirements(projectRequest) {
 }
 
 /**
- * Generate prioritised client clarification questions from requirement analysis.
+ * Generate prioritised client clarification questions from Module 5 analysis.
  */
 export async function generateClarificationQuestions(
   requestId,
   originalRequest,
-  analysisData
+  analysisData,
+  mode = "ai"
 ) {
   const payload = {
     original_request: originalRequest,
@@ -65,8 +67,9 @@ export async function generateClarificationQuestions(
     },
   };
 
+  const query = mode === "rule_based" ? "?mode=rule_based" : "";
   const response = await apiRequest(
-    `/api/requests/${encodeURIComponent(requestId)}/generate-questions`,
+    `/api/requests/${encodeURIComponent(requestId)}/generate-questions${query}`,
     {
       method: "POST",
       body: JSON.stringify(payload),
@@ -88,14 +91,15 @@ export async function generateClarificationQuestions(
 }
 
 /**
- * Generate a structured project brief from analysis and clarification questions.
+ * Generate a structured project brief from Modules 3, 5, and 6 data.
  */
 export async function generateProjectBrief(
   requestId,
   originalRequest,
   projectTitle,
   analysisData,
-  clarificationQuestions = []
+  clarificationQuestions = [],
+  mode = "ai"
 ) {
   const payload = {
     original_request: originalRequest,
@@ -112,8 +116,9 @@ export async function generateProjectBrief(
     clarification_questions: clarificationQuestions,
   };
 
+  const query = mode === "rule_based" ? "?mode=rule_based" : "";
   const response = await apiRequest(
-    `/api/requests/${encodeURIComponent(requestId)}/generate-brief`,
+    `/api/requests/${encodeURIComponent(requestId)}/generate-brief${query}`,
     {
       method: "POST",
       body: JSON.stringify(payload),
@@ -142,6 +147,7 @@ function parseFilenameFromHeader(headerValue, fallbackName) {
 
 /**
  * Download the latest saved project brief as a PDF or Word (.docx) document.
+ * Uses Blob + object URL and releases the URL after triggering the download.
  * @param {string} requestId
  * @param {object} briefData
  * @param {"pdf"|"docx"} format

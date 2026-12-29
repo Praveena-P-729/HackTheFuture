@@ -15,4 +15,6 @@ def get_health_status() -> HealthResponse:
         version=settings.app_version,
         environment=settings.environment,
         timestamp=datetime.now(timezone.utc).isoformat(),
+        ai_configured=bool(settings.ai_api_key.strip()),
+        fallback_available=True,
     )
