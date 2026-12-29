@@ -1,12 +1,23 @@
 """FastAPI application entry point for BriefReady."""
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.briefs import router as briefs_router
 from app.api.requests import router as requests_router
 from app.api.router import api_router
 from app.config import get_settings
+from app.db import init_db
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Ensure SQLite database schema exists at startup."""
+    init_db()
+    yield
 
 
 def create_application() -> FastAPI:
@@ -19,6 +30,7 @@ def create_application() -> FastAPI:
         description="Backend API for BriefReady – AI-Powered Project Requirement Clarification System.",
         docs_url="/docs",
         redoc_url="/redoc",
+        lifespan=lifespan,
     )
 
     application.add_middleware(
@@ -45,6 +57,9 @@ def create_application() -> FastAPI:
     application.include_router(api_router, prefix=settings.api_v1_prefix)
     application.include_router(
         requests_router, prefix="/api/requests", tags=["Requests"]
+    )
+    application.include_router(
+        briefs_router, prefix="/api/briefs", tags=["Briefs"]
     )
 
     @application.get("/", tags=["Root"])

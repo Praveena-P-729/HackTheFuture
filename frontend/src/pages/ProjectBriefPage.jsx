@@ -6,6 +6,10 @@ import { LoadingState } from "../components/LoadingState";
 import { PageHeading } from "../components/PageHeading";
 import { StatusBadge } from "../components/StatusBadge";
 import { TextArea } from "../components/TextArea";
+import {
+  saveBriefToHistory,
+  updateSavedBrief,
+} from "../services/briefHistoryService";
 import { exportProjectBrief, generateProjectBrief } from "../services/requestService";
 import "./ProjectBriefPage.css";
 
@@ -276,7 +280,19 @@ export function ProjectBriefPage({
     setSaveError("");
 
     try {
-      setSaveError("Saving briefs to history will be available in Module 8.");
+      const response = savedBriefId
+        ? await updateSavedBrief(savedBriefId, briefToSave, modifiedFlag)
+        : await saveBriefToHistory(briefToSave, modifiedFlag);
+
+      const savedId = response?.data?.id || savedBriefId;
+      setSaveMessage(
+        savedBriefId
+          ? "Project brief updated successfully."
+          : "Project brief saved successfully."
+      );
+      if (onBriefPersisted && savedId) {
+        onBriefPersisted(savedId);
+      }
     } catch (err) {
       setSaveError(
         err instanceof Error && err.message
