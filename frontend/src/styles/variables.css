@@ -1,24 +1,45 @@
 :root {
+  /* Core Brand & Surface Colours */
   --color-navy: #172B4D;
   --color-teal: #087F8C;
-  --color-teal-hover: #066772;
+  --color-teal-tint: rgba(8, 127, 140, 0.08);
+  --color-teal-tint-strong: rgba(8, 127, 140, 0.14);
   --color-amber: #F0B35A;
+  --color-amber-tint: rgba(240, 179, 90, 0.16);
   --color-bg: #F7F8FA;
   --color-white: #FFFFFF;
   --color-text: #344054;
   --color-text-secondary: #667085;
   --color-border: #E4E7EC;
-  --color-success-bg: #ECFDF3;
-  --color-success-text: #067647;
-  --color-warning-bg: #FEF6E7;
-  --color-warning-text: #935E10;
-  --color-error-bg: #FEF3F2;
-  --color-error-text: #B42318;
+  --color-navy-tint: rgba(23, 43, 77, 0.06);
 
+  /* Semantic Status Colours */
+  --color-success: #16845B;
+  --color-success-tint: rgba(22, 132, 91, 0.1);
+  --color-warning: #B7791F;
+  --color-warning-tint: rgba(183, 121, 31, 0.12);
+  --color-error: #C0392B;
+  --color-error-tint: rgba(192, 57, 43, 0.1);
+
+  /* Typography */
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+
+  /* Spacing & Layout */
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+  --content-max-width: 1080px;
   --radius-sm: 6px;
   --radius-md: 10px;
-  --shadow-sm: 0 1px 2px rgba(23, 43, 77, 0.06);
-  --shadow-md: 0 4px 12px rgba(23, 43, 77, 0.08);
-  --max-width: 1120px;
+  --radius-lg: 12px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(23, 43, 77, 0.05);
+  --shadow-md: 0 4px 12px rgba(23, 43, 77, 0.07);
 }

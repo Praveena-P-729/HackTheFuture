@@ -15,7 +15,13 @@
 }
 
 .card__title {
-  font-size: 1.0625rem;
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--color-navy);
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 18px;
+  }
 }
