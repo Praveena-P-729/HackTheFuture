@@ -42,3 +42,46 @@ export async function analyzeProjectRequirements(projectRequest) {
 
   return response;
 }
+
+/**
+ * Generate prioritised client clarification questions from requirement analysis.
+ */
+export async function generateClarificationQuestions(
+  requestId,
+  originalRequest,
+  analysisData
+) {
+  const payload = {
+    original_request: originalRequest,
+    analysis: {
+      request_id: requestId,
+      original_request: originalRequest,
+      project_overview: analysisData.projectOverview,
+      project_type: analysisData.projectType || "Software Project",
+      requirements: analysisData.requirements || [],
+      vague_statements: analysisData.vagueStatements || [],
+      missing_information: analysisData.missingInformation || [],
+    },
+  };
+
+  const response = await apiRequest(
+    `/api/requests/${encodeURIComponent(requestId)}/generate-questions`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+
+  if (
+    !response ||
+    response.success !== true ||
+    !response.data ||
+    !Array.isArray(response.data.questions)
+  ) {
+    throw new Error(
+      "Received an incomplete clarification questions response from the server."
+    );
+  }
+
+  return response;
+}

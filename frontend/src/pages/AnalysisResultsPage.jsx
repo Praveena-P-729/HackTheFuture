@@ -1,9 +1,12 @@
+import { useRef, useState } from "react";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { EmptyState } from "../components/EmptyState";
 import { CheckCircleIcon, SearchIcon } from "../components/Icons";
+import { LoadingState } from "../components/LoadingState";
 import { PageHeading } from "../components/PageHeading";
 import { StatusBadge } from "../components/StatusBadge";
+import { generateClarificationQuestions } from "../services/requestService";
 import "./AnalysisResultsPage.css";
 
 const STATUS_BADGE_MAP = {
@@ -13,9 +16,16 @@ const STATUS_BADGE_MAP = {
 };
 
 /**
- * Module 04: AI Analysis Results Interface.
+ * Module 05 & 06 Integration: AI Analysis Results Interface with
+ * Clarification Question Generation trigger.
  */
-export function AnalysisResultsPage({ analysisData, onEditRequest }) {
+export function AnalysisResultsPage({
+  analysisData,
+  hasExistingQuestions = false,
+  onViewExistingQuestions,
+  onEditRequest,
+  onQuestionsGenerated,
+}) {
   const {
     projectTitle,
     requestId,
@@ -27,6 +37,41 @@ export function AnalysisResultsPage({ analysisData, onEditRequest }) {
     missingInformation = [],
   } = analysisData;
 
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [genError, setGenError] = useState("");
+  const genLockRef = useRef(false);
+
+  async function handleGenerateQuestions() {
+    if (genLockRef.current) {
+      return;
+    }
+
+    genLockRef.current = true;
+    setIsGenerating(true);
+    setGenError("");
+
+    try {
+      const response = await generateClarificationQuestions(
+        requestId,
+        originalRequest,
+        analysisData,
+        analysisData.mode || "ai"
+      );
+      if (onQuestionsGenerated) {
+        onQuestionsGenerated(response.data);
+      }
+    } catch (err) {
+      setGenError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Unable to generate clarification questions. Please try again."
+      );
+    } finally {
+      genLockRef.current = false;
+      setIsGenerating(false);
+    }
+  }
+
   return (
     <div className="results">
       <PageHeading
@@ -34,12 +79,57 @@ export function AnalysisResultsPage({ analysisData, onEditRequest }) {
         description="Review extracted requirements, supporting evidence from the original request, unclear phrases, and missing details."
         action={
           <div className="results__header-actions">
-            <Button variant="secondary" onClick={onEditRequest}>
+            <Button
+              variant="secondary"
+              onClick={onEditRequest}
+              disabled={isGenerating}
+            >
               Edit Request
+            </Button>
+            {hasExistingQuestions && onViewExistingQuestions && (
+              <Button
+                variant="secondary"
+                onClick={onViewExistingQuestions}
+                disabled={isGenerating}
+              >
+                View Questions
+              </Button>
+            )}
+            <Button
+              variant="primary"
+              onClick={handleGenerateQuestions}
+              disabled={isGenerating}
+            >
+              {isGenerating
+                ? "Generating Questions..."
+                : hasExistingQuestions
+                  ? "Regenerate Questions"
+                  : "Generate Clarification Questions"}
             </Button>
           </div>
         }
       />
+
+      {genError && (
+        <div
+          className="results__error-banner"
+          role="alert"
+          aria-live="assertive"
+        >
+          <span className="results__error-text">{genError}</span>
+          <Button
+            variant="secondary"
+            onClick={handleGenerateQuestions}
+            disabled={isGenerating}
+          >
+            Retry
+          </Button>
+        </div>
+      )}
+
+      {isGenerating && (
+        <LoadingState label="Generating prioritised clarification questions for your client..." />
+      )}
 
       <Card
         title="Project Overview"

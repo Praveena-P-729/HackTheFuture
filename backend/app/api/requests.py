@@ -1,4 +1,4 @@
-"""Project request intake and AI requirement analysis API endpoints (Module 4)."""
+"""Project request intake, AI analysis, and clarification questions API endpoints (Module 5)."""
 
 from fastapi import APIRouter, HTTPException, status
 
@@ -8,12 +8,17 @@ from app.ai.analyzer import (
     InvalidAIResponseError,
 )
 from app.schemas.analysis import AnalyzeAIResponse
+from app.schemas.questions import (
+    GenerateQuestionsRequest,
+    GenerateQuestionsResponse,
+)
 from app.schemas.request import (
     AnalyzeRequestPayload,
     AnalyzeRequestResponse,
     ErrorResponse,
 )
 from app.services.analysis_service import analyze_project_requirements
+from app.services.question_service import generate_clarification_questions
 from app.services.request_service import receive_project_request
 
 router = APIRouter()
@@ -79,6 +84,59 @@ def analyze_project_request_with_ai(payload: AnalyzeRequestPayload) -> AnalyzeAI
     """Run evidence-based AI requirement extraction."""
     try:
         return analyze_project_requirements(payload.project_request)
+    except AIProviderUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    except AIProviderTimeoutError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail=str(exc),
+        ) from exc
+    except InvalidAIResponseError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=str(exc),
+        ) from exc
+
+
+@router.post(
+    "/{request_id}/generate-questions",
+    response_model=GenerateQuestionsResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Generate client clarification questions from analysis",
+    description=(
+        "Uses the original client request and structured requirement analysis to generate "
+        "prioritised, non-duplicated clarification questions for the client."
+    ),
+    responses={
+        200: {"description": "Clarification questions generated successfully."},
+        422: {
+            "model": ErrorResponse,
+            "description": "Invalid request or analysis payload.",
+        },
+        502: {
+            "model": ErrorResponse,
+            "description": "AI provider returned an invalid response.",
+        },
+        503: {
+            "model": ErrorResponse,
+            "description": "AI provider is unavailable or unconfigured.",
+        },
+        504: {
+            "model": ErrorResponse,
+            "description": "AI provider request timed out.",
+        },
+    },
+)
+def generate_questions_endpoint(
+    request_id: str,
+    payload: GenerateQuestionsRequest,
+) -> GenerateQuestionsResponse:
+    """Generate prioritised client clarification questions."""
+    try:
+        return generate_clarification_questions(request_id, payload)
     except AIProviderUnavailableError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
