@@ -1,0 +1,48 @@
+.navbar {
+  background-color: var(--color-navy);
+  color: var(--color-white);
+  border-bottom: 3px solid var(--color-teal);
+}
+
+.navbar__inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.navbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.navbar__mark {
+  width: 10px;
+  height: 24px;
+  border-radius: 3px;
+  background-color: var(--color-amber);
+}
+
+.navbar__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-white);
+  letter-spacing: -0.01em;
+}
+
+.navbar__tag {
+  font-size: 0.8125rem;
+  color: var(--color-amber);
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .navbar__inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

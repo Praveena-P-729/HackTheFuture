@@ -1,0 +1,100 @@
+.home__intro {
+  margin-bottom: 28px;
+}
+
+.home__eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-teal);
+  margin-bottom: 8px;
+}
+
+.home__heading {
+  font-size: 1.875rem;
+  margin-bottom: 10px;
+}
+
+.home__subtitle {
+  max-width: 720px;
+  font-size: 1rem;
+}
+
+.home__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.health-details {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.health-details__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.9375rem;
+}
+
+.health-details__row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.health-details__label {
+  color: var(--color-text-secondary);
+}
+
+.health-details__value {
+  color: var(--color-navy);
+  font-weight: 500;
+}
+
+.health-error {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-error-bg);
+  color: var(--color-error-text);
+  font-size: 0.875rem;
+  margin-bottom: 16px;
+}
+
+.capabilities-list {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.capabilities-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9375rem;
+  color: var(--color-text);
+}
+
+.capabilities-list__bullet {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-teal);
+  margin-top: 8px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .home__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home__heading {
+    font-size: 1.5rem;
+  }
+}
