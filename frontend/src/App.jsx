@@ -5,17 +5,19 @@ import { ClarificationQuestionsPage } from "./pages/ClarificationQuestionsPage";
 import { HowItWorksPage } from "./pages/HowItWorksPage";
 import { NewAnalysisPage } from "./pages/NewAnalysisPage";
 import { OverviewPage } from "./pages/OverviewPage";
+import { ProjectBriefPage } from "./pages/ProjectBriefPage";
 import { RecentBriefsPage } from "./pages/RecentBriefsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { NAV_ITEMS } from "./utils/constants";
 
 /**
- * Root application component managing page navigation and Modules 1–5 workflow.
+ * Root application component managing page navigation and Modules 1–6 workflow.
  */
 export default function App() {
   const [activePage, setActivePage] = useState("overview");
   const [analysisResult, setAnalysisResult] = useState(null);
   const [questionsData, setQuestionsData] = useState(null);
+  const [briefData, setBriefData] = useState(null);
 
   const currentNav =
     NAV_ITEMS.find((item) => item.id === activePage) ||
@@ -23,17 +25,26 @@ export default function App() {
       ? { id: "analysis-results", title: "AI Requirement Analysis" }
       : activePage === "clarification-questions"
         ? { id: "clarification-questions", title: "Clarification Questions" }
-        : NAV_ITEMS[0]);
+        : activePage === "project-brief"
+          ? { id: "project-brief", title: "Structured Project Brief" }
+          : NAV_ITEMS[0]);
 
   function handleRequestSubmit(payload) {
     setAnalysisResult(payload);
     setQuestionsData(null);
+    setBriefData(null);
     setActivePage("analysis-results");
   }
 
   function handleQuestionsGenerated(payload) {
     setQuestionsData(payload);
+    setBriefData(null);
     setActivePage("clarification-questions");
+  }
+
+  function handleBriefGenerated(payload) {
+    setBriefData(payload);
+    setActivePage("project-brief");
   }
 
   function renderPage() {
@@ -74,8 +85,26 @@ export default function App() {
           <ClarificationQuestionsPage
             analysisData={analysisResult}
             questionsData={questionsData}
+            hasExistingBrief={Boolean(briefData)}
+            onViewExistingBrief={() => setActivePage("project-brief")}
             onUpdateQuestionsData={setQuestionsData}
             onBackToAnalysis={() => setActivePage("analysis-results")}
+            onBriefGenerated={handleBriefGenerated}
+          />
+        ) : (
+          <NewAnalysisPage
+            initialData={analysisResult}
+            onSubmitRequest={handleRequestSubmit}
+          />
+        );
+      case "project-brief":
+        return analysisResult && briefData ? (
+          <ProjectBriefPage
+            analysisData={analysisResult}
+            questionsData={questionsData}
+            briefData={briefData}
+            onUpdateBrief={setBriefData}
+            onBackToQuestions={() => setActivePage("clarification-questions")}
           />
         ) : (
           <NewAnalysisPage
@@ -109,7 +138,8 @@ export default function App() {
 
   const sidebarActivePage =
     activePage === "analysis-results" ||
-    activePage === "clarification-questions"
+    activePage === "clarification-questions" ||
+    activePage === "project-brief"
       ? "new-analysis"
       : activePage;
 

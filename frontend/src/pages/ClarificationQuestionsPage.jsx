@@ -5,7 +5,7 @@ import { CheckCircleIcon, MessageQuestionIcon } from "../components/Icons";
 import { LoadingState } from "../components/LoadingState";
 import { PageHeading } from "../components/PageHeading";
 import { StatusBadge } from "../components/StatusBadge";
-import { generateClarificationQuestions } from "../services/requestService";
+import { generateClarificationQuestions, generateProjectBrief } from "../services/requestService";
 import "./ClarificationQuestionsPage.css";
 
 const PRIORITY_BADGES = {
@@ -235,7 +235,38 @@ export function ClarificationQuestionsPage({
   }
 
   async function handleGenerateBrief() {
-    setBriefError("Project brief generation will be available in Module 6.");
+    if (briefLockRef.current || isRegenerating) return;
+
+    briefLockRef.current = true;
+    setIsGeneratingBrief(true);
+    setBriefError("");
+
+    try {
+      const selectedQuestions =
+        selectedIds.size > 0
+          ? questions.filter((q) => selectedIds.has(q.question_id))
+          : questions;
+      const response = await generateProjectBrief(
+        analysisData.requestId,
+        analysisData.originalRequest,
+        analysisData.projectTitle,
+        analysisData,
+        selectedQuestions,
+        analysisData.mode || "ai"
+      );
+      if (onBriefGenerated) {
+        onBriefGenerated(response.data);
+      }
+    } catch (err) {
+      setBriefError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Unable to generate project brief. Please try again."
+      );
+    } finally {
+      briefLockRef.current = false;
+      setIsGeneratingBrief(false);
+    }
   }
 
   return (

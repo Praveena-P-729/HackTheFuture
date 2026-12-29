@@ -85,3 +85,50 @@ export async function generateClarificationQuestions(
 
   return response;
 }
+
+/**
+ * Generate a structured project brief from analysis and clarification questions.
+ */
+export async function generateProjectBrief(
+  requestId,
+  originalRequest,
+  projectTitle,
+  analysisData,
+  clarificationQuestions = []
+) {
+  const payload = {
+    original_request: originalRequest,
+    project_title: projectTitle || "",
+    analysis: {
+      request_id: requestId,
+      original_request: originalRequest,
+      project_overview: analysisData.projectOverview,
+      project_type: analysisData.projectType || "Software Project",
+      requirements: analysisData.requirements || [],
+      vague_statements: analysisData.vagueStatements || [],
+      missing_information: analysisData.missingInformation || [],
+    },
+    clarification_questions: clarificationQuestions,
+  };
+
+  const response = await apiRequest(
+    `/api/requests/${encodeURIComponent(requestId)}/generate-brief`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+
+  if (
+    !response ||
+    response.success !== true ||
+    !response.data ||
+    !response.data.sections
+  ) {
+    throw new Error(
+      "Received an incomplete project brief response from the server."
+    );
+  }
+
+  return response;
+}
