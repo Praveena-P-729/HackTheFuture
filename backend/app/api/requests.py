@@ -1,12 +1,19 @@
-"""Project request intake API endpoints (Module 3)."""
+"""Project request intake and AI requirement analysis API endpoints (Module 4)."""
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, HTTPException, status
 
+from app.ai.analyzer import (
+    AIProviderTimeoutError,
+    AIProviderUnavailableError,
+    InvalidAIResponseError,
+)
+from app.schemas.analysis import AnalyzeAIResponse
 from app.schemas.request import (
     AnalyzeRequestPayload,
     AnalyzeRequestResponse,
     ErrorResponse,
 )
+from app.services.analysis_service import analyze_project_requirements
 from app.services.request_service import receive_project_request
 
 router = APIRouter()
@@ -36,3 +43,54 @@ router = APIRouter()
 def analyze_project_request(payload: AnalyzeRequestPayload) -> AnalyzeRequestResponse:
     """Accept a validated client project request and return a unique request ID."""
     return receive_project_request(payload.project_request)
+
+
+@router.post(
+    "/analyze-ai",
+    response_model=AnalyzeAIResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Analyze a client project request using AI",
+    description=(
+        "Validates the client project request, extracts confirmed/unclear/missing "
+        "requirements with exact text evidence, identifies vague statements, and "
+        "surfaces missing project information."
+    ),
+    responses={
+        200: {"description": "Project request analyzed successfully."},
+        422: {
+            "model": ErrorResponse,
+            "description": "Validation error (empty, non-string, or exceeds maximum length).",
+        },
+        502: {
+            "model": ErrorResponse,
+            "description": "AI provider returned an invalid or unparseable response.",
+        },
+        503: {
+            "model": ErrorResponse,
+            "description": "AI provider is unavailable or unconfigured.",
+        },
+        504: {
+            "model": ErrorResponse,
+            "description": "AI provider request timed out.",
+        },
+    },
+)
+def analyze_project_request_with_ai(payload: AnalyzeRequestPayload) -> AnalyzeAIResponse:
+    """Run evidence-based AI requirement extraction."""
+    try:
+        return analyze_project_requirements(payload.project_request)
+    except AIProviderUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    except AIProviderTimeoutError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail=str(exc),
+        ) from exc
+    except InvalidAIResponseError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=str(exc),
+        ) from exc

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { MainLayout } from "./layouts/MainLayout";
-import { AnalysisHandoffPage } from "./pages/AnalysisHandoffPage";
+import { AnalysisResultsPage } from "./pages/AnalysisResultsPage";
 import { HowItWorksPage } from "./pages/HowItWorksPage";
 import { NewAnalysisPage } from "./pages/NewAnalysisPage";
 import { OverviewPage } from "./pages/OverviewPage";
@@ -9,21 +9,21 @@ import { SettingsPage } from "./pages/SettingsPage";
 import { NAV_ITEMS } from "./utils/constants";
 
 /**
- * Root application component managing page navigation and Module 3 request intake handoff.
+ * Root application component managing page navigation and Module 4 AI analysis flow.
  */
 export default function App() {
   const [activePage, setActivePage] = useState("overview");
-  const [requestData, setRequestData] = useState(null);
+  const [analysisResult, setAnalysisResult] = useState(null);
 
   const currentNav =
     NAV_ITEMS.find((item) => item.id === activePage) ||
-    (activePage === "analysis-handoff"
-      ? { id: "analysis-handoff", title: "Project Request Received" }
+    (activePage === "analysis-results"
+      ? { id: "analysis-results", title: "AI Requirement Analysis" }
       : NAV_ITEMS[0]);
 
   function handleRequestSubmit(payload) {
-    setRequestData(payload);
-    setActivePage("analysis-handoff");
+    setAnalysisResult(payload);
+    setActivePage("analysis-results");
   }
 
   function renderPage() {
@@ -38,19 +38,19 @@ export default function App() {
       case "new-analysis":
         return (
           <NewAnalysisPage
-            initialData={requestData}
+            initialData={analysisResult}
             onSubmitRequest={handleRequestSubmit}
           />
         );
-      case "analysis-handoff":
-        return requestData ? (
-          <AnalysisHandoffPage
-            requestData={requestData}
+      case "analysis-results":
+        return analysisResult ? (
+          <AnalysisResultsPage
+            analysisData={analysisResult}
             onEditRequest={() => setActivePage("new-analysis")}
           />
         ) : (
           <NewAnalysisPage
-            initialData={requestData}
+            initialData={analysisResult}
             onSubmitRequest={handleRequestSubmit}
           />
         );
@@ -79,7 +79,7 @@ export default function App() {
   }
 
   const sidebarActivePage =
-    activePage === "analysis-handoff" ? "new-analysis" : activePage;
+    activePage === "analysis-results" ? "new-analysis" : activePage;
 
   return (
     <MainLayout

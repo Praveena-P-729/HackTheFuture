@@ -20,3 +20,25 @@ export async function analyzeProjectRequest(projectRequest) {
 
   return response;
 }
+
+/**
+ * Submit a client project request for AI-powered requirement extraction.
+ */
+export async function analyzeProjectRequirements(projectRequest) {
+  const response = await apiRequest("/api/requests/analyze-ai", {
+    method: "POST",
+    body: JSON.stringify({ project_request: projectRequest }),
+  });
+
+  if (
+    !response ||
+    response.success !== true ||
+    !response.data ||
+    !response.data.request_id ||
+    !Array.isArray(response.data.requirements)
+  ) {
+    throw new Error("Received an incomplete analysis response from the server.");
+  }
+
+  return response;
+}

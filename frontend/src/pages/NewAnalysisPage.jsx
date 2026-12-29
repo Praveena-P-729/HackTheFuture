@@ -6,7 +6,7 @@ import { LoadingState } from "../components/LoadingState";
 import { PageHeading } from "../components/PageHeading";
 import { StatusBadge } from "../components/StatusBadge";
 import { TextArea } from "../components/TextArea";
-import { analyzeProjectRequest } from "../services/requestService";
+import { analyzeProjectRequirements } from "../services/requestService";
 import {
   APP_NAME,
   MAX_REQUEST_LENGTH,
@@ -18,7 +18,7 @@ const REQUEST_PLACEHOLDER =
   "Example: I need a modern e-commerce website with user login, product listings, payment integration, and an admin dashboard. I need it completed quickly.";
 
 /**
- * Module 03: Project Request Input Page with FastAPI backend integration.
+ * Module 03 & 04: Project Request Input Page with FastAPI backend integration.
  */
 export function NewAnalysisPage({ initialData, onSubmitRequest }) {
   const [projectTitle, setProjectTitle] = useState(
@@ -74,7 +74,7 @@ export function NewAnalysisPage({ initialData, onSubmitRequest }) {
     setSubmitError("");
   }
 
-  async function submitToBackend() {
+  async function submitToBackend(mode = "ai") {
     setHasInteracted(true);
 
     if (!isValid || submissionLockRef.current) {
@@ -86,12 +86,17 @@ export function NewAnalysisPage({ initialData, onSubmitRequest }) {
     setSubmitError("");
 
     try {
-      const response = await analyzeProjectRequest(requestText);
+      const response = await analyzeProjectRequirements(requestText, mode);
       const preparedPayload = {
+        mode,
         projectTitle: projectTitle.trim(),
         requestId: response.data.request_id,
         originalRequest: response.data.original_request,
-        status: response.data.status,
+        projectOverview: response.data.project_overview,
+        projectType: response.data.project_type,
+        requirements: response.data.requirements,
+        vagueStatements: response.data.vague_statements,
+        missingInformation: response.data.missing_information,
         message: response.message,
         characterCount: response.data.original_request.length,
         submittedAt: new Date().toISOString(),
@@ -114,7 +119,7 @@ export function NewAnalysisPage({ initialData, onSubmitRequest }) {
 
   function handleSubmit(event) {
     event.preventDefault();
-    submitToBackend();
+    submitToBackend("ai");
   }
 
   const charCountClass = [
@@ -134,7 +139,7 @@ export function NewAnalysisPage({ initialData, onSubmitRequest }) {
         <span className="new-analysis__brand-tag">{APP_NAME}</span>
         <PageHeading
           title="Let's Understand Your Project"
-          description="Paste your client's original project request below to validate and prepare it for requirement clarification."
+          description="Paste your client's original project request below to identify confirmed requirements, vague statements, and missing details."
           action={
             <StatusBadge
               status={
@@ -170,19 +175,29 @@ export function NewAnalysisPage({ initialData, onSubmitRequest }) {
                 aria-live="assertive"
               >
                 <span className="new-analysis__error-text">{submitError}</span>
-                <Button
-                  variant="secondary"
-                  type="button"
-                  onClick={submitToBackend}
-                  disabled={!isValid || isSubmitting}
-                >
-                  Retry
-                </Button>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                  <Button
+                    variant="secondary"
+                    type="button"
+                    onClick={() => submitToBackend("ai")}
+                    disabled={!isValid || isSubmitting}
+                  >
+                    Retry AI
+                  </Button>
+                  <Button
+                    variant="primary"
+                    type="button"
+                    onClick={() => submitToBackend("rule_based")}
+                    disabled={!isValid || isSubmitting}
+                  >
+                    Use Rule-Based Mode
+                  </Button>
+                </div>
               </div>
             )}
 
             {isSubmitting && (
-              <LoadingState label="Validating and submitting your project request..." />
+              <LoadingState label="Analyzing project requirements with AI..." />
             )}
 
             <InputField
@@ -244,6 +259,14 @@ export function NewAnalysisPage({ initialData, onSubmitRequest }) {
               </div>
 
               <div className="new-analysis__actions-group">
+                <Button
+                  variant="secondary"
+                  type="button"
+                  onClick={() => submitToBackend("rule_based")}
+                  disabled={!isValid || isSubmitting}
+                >
+                  Rule-Based Demo
+                </Button>
                 <Button
                   variant="primary"
                   type="submit"
