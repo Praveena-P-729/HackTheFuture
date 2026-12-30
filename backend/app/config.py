@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     # Database Configuration (SQLite built-in)
     database_path: str = "data/briefready.db"
 
+    # Authentication & Google OAuth Configuration
+    jwt_secret: str = "briefready-dev-secret-change-in-production"
+    jwt_expire_hours: int = 24
+    google_client_id: str = ""
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

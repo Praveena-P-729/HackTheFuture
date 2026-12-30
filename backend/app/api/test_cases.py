@@ -44,9 +44,21 @@ from app.services.test_case_service import (
     get_workspace_meta,
     verify_project_access,
 )
+from app.services.auth_service import get_user_from_auth_header
 from app.utils.filename import build_export_filename
 
 router = APIRouter()
+
+
+def _resolve_role(
+    authorization: Optional[str],
+    x_user_role: Optional[str],
+) -> Optional[str]:
+    """Prefer verified JWT user role over header when authenticated."""
+    user = get_user_from_auth_header(authorization)
+    if user:
+        return user.role
+    return x_user_role
 
 
 @router.get(
@@ -56,11 +68,12 @@ router = APIRouter()
 )
 def get_test_case_workspace_meta(
     brief_id: str,
+    authorization: Optional[str] = Header(default=None),
     x_user_role: Optional[str] = Header(default=None),
     x_project_scope: Optional[str] = Header(default=None),
 ) -> WorkspaceMetaResponse:
     brief, version, title = verify_project_access(
-        brief_id, write=False, actor_role=x_user_role, scoped_project_id=x_project_scope
+        brief_id, write=False, actor_role=_resolve_role(authorization, x_user_role), scoped_project_id=x_project_scope
     )
     meta = get_workspace_meta(brief_id, brief, version, title)
     return WorkspaceMetaResponse(
@@ -84,11 +97,12 @@ def get_test_case_workspace_meta(
 def generate_test_cases(
     brief_id: str,
     payload: GenerateTestCasesRequest,
+    authorization: Optional[str] = Header(default=None),
     x_user_role: Optional[str] = Header(default=None),
     x_project_scope: Optional[str] = Header(default=None),
 ) -> GenerateTestCasesResponse:
     brief, version, _title = verify_project_access(
-        brief_id, write=True, actor_role=x_user_role, scoped_project_id=x_project_scope
+        brief_id, write=True, actor_role=_resolve_role(authorization, x_user_role), scoped_project_id=x_project_scope
     )
     try:
         result = generate_test_cases_for_brief(brief_id, brief, version, payload)
@@ -122,11 +136,12 @@ def generate_test_cases(
 )
 def get_test_case_coverage(
     brief_id: str,
+    authorization: Optional[str] = Header(default=None),
     x_user_role: Optional[str] = Header(default=None),
     x_project_scope: Optional[str] = Header(default=None),
 ) -> CoverageSummaryResponse:
     brief, version, _title = verify_project_access(
-        brief_id, write=False, actor_role=x_user_role, scoped_project_id=x_project_scope
+        brief_id, write=False, actor_role=_resolve_role(authorization, x_user_role), scoped_project_id=x_project_scope
     )
     summary = compute_coverage_summary(brief_id, brief, version)
     return CoverageSummaryResponse(
@@ -142,11 +157,12 @@ def get_test_case_coverage(
 )
 def get_test_case_traceability(
     brief_id: str,
+    authorization: Optional[str] = Header(default=None),
     x_user_role: Optional[str] = Header(default=None),
     x_project_scope: Optional[str] = Header(default=None),
 ) -> TraceabilityResponse:
     brief, _version, _title = verify_project_access(
-        brief_id, write=False, actor_role=x_user_role, scoped_project_id=x_project_scope
+        brief_id, write=False, actor_role=_resolve_role(authorization, x_user_role), scoped_project_id=x_project_scope
     )
     matrix = build_traceability_matrix(brief_id, brief)
     return TraceabilityResponse(
@@ -167,11 +183,12 @@ def export_csv(
     priority: str = Query(default=""),
     review_status: str = Query(default=""),
     execution_status: str = Query(default=""),
+    authorization: Optional[str] = Header(default=None),
     x_user_role: Optional[str] = Header(default=None),
     x_project_scope: Optional[str] = Header(default=None),
 ) -> Response:
     _brief, _version, title = verify_project_access(
-        brief_id, write=False, actor_role=x_user_role, scoped_project_id=x_project_scope
+        brief_id, write=False, actor_role=_resolve_role(authorization, x_user_role), scoped_project_id=x_project_scope
     )
     cases = list_test_cases(
         brief_id=brief_id,
@@ -199,11 +216,12 @@ def export_csv(
 def bulk_review(
     brief_id: str,
     payload: BulkReviewPayload,
+    authorization: Optional[str] = Header(default=None),
     x_user_role: Optional[str] = Header(default=None),
     x_project_scope: Optional[str] = Header(default=None),
 ) -> BulkReviewResponse:
     verify_project_access(
-        brief_id, write=True, actor_role=x_user_role, scoped_project_id=x_project_scope
+        brief_id, write=True, actor_role=_resolve_role(authorization, x_user_role), scoped_project_id=x_project_scope
     )
     updated_count = bulk_update_review_status(brief_id, payload)
     return BulkReviewResponse(
@@ -221,11 +239,12 @@ def decide_proposal(
     brief_id: str,
     proposal_id: str,
     payload: ProposalDecisionPayload,
+    authorization: Optional[str] = Header(default=None),
     x_user_role: Optional[str] = Header(default=None),
     x_project_scope: Optional[str] = Header(default=None),
 ) -> ProposalDecisionResponse:
     _brief, version, _title = verify_project_access(
-        brief_id, write=True, actor_role=x_user_role, scoped_project_id=x_project_scope
+        brief_id, write=True, actor_role=_resolve_role(authorization, x_user_role), scoped_project_id=x_project_scope
     )
     resolved = resolve_proposal(brief_id, proposal_id, payload.decision, version)
     if not resolved:
@@ -252,11 +271,12 @@ def get_test_cases(
     priority: str = Query(default=""),
     review_status: str = Query(default=""),
     execution_status: str = Query(default=""),
+    authorization: Optional[str] = Header(default=None),
     x_user_role: Optional[str] = Header(default=None),
     x_project_scope: Optional[str] = Header(default=None),
 ) -> TestCaseListResponse:
     verify_project_access(
-        brief_id, write=False, actor_role=x_user_role, scoped_project_id=x_project_scope
+        brief_id, write=False, actor_role=_resolve_role(authorization, x_user_role), scoped_project_id=x_project_scope
     )
     cases = list_test_cases(
         brief_id=brief_id,
@@ -282,11 +302,12 @@ def get_test_cases(
 def create_test_case(
     brief_id: str,
     payload: CreateTestCasePayload,
+    authorization: Optional[str] = Header(default=None),
     x_user_role: Optional[str] = Header(default=None),
     x_project_scope: Optional[str] = Header(default=None),
 ) -> TestCaseDetailResponse:
     brief, version, _title = verify_project_access(
-        brief_id, write=True, actor_role=x_user_role, scoped_project_id=x_project_scope
+        brief_id, write=True, actor_role=_resolve_role(authorization, x_user_role), scoped_project_id=x_project_scope
     )
     req_hashes, crit_hashes = build_source_hashes(brief)
     r_hash = req_hashes.get(payload.linked_requirement_id.strip(), "")
@@ -307,11 +328,12 @@ def create_test_case(
 def get_single_test_case(
     brief_id: str,
     test_case_id: str,
+    authorization: Optional[str] = Header(default=None),
     x_user_role: Optional[str] = Header(default=None),
     x_project_scope: Optional[str] = Header(default=None),
 ) -> TestCaseDetailResponse:
     verify_project_access(
-        brief_id, write=False, actor_role=x_user_role, scoped_project_id=x_project_scope
+        brief_id, write=False, actor_role=_resolve_role(authorization, x_user_role), scoped_project_id=x_project_scope
     )
     record = get_test_case_by_id(brief_id, test_case_id)
     if not record:
@@ -331,11 +353,12 @@ def edit_test_case(
     brief_id: str,
     test_case_id: str,
     payload: UpdateTestCasePayload,
+    authorization: Optional[str] = Header(default=None),
     x_user_role: Optional[str] = Header(default=None),
     x_project_scope: Optional[str] = Header(default=None),
 ) -> TestCaseDetailResponse:
     verify_project_access(
-        brief_id, write=True, actor_role=x_user_role, scoped_project_id=x_project_scope
+        brief_id, write=True, actor_role=_resolve_role(authorization, x_user_role), scoped_project_id=x_project_scope
     )
     updated = update_test_case(brief_id, test_case_id, payload)
     if not updated:
@@ -355,11 +378,12 @@ def edit_test_case(
 def duplicate_single_test_case(
     brief_id: str,
     test_case_id: str,
+    authorization: Optional[str] = Header(default=None),
     x_user_role: Optional[str] = Header(default=None),
     x_project_scope: Optional[str] = Header(default=None),
 ) -> TestCaseDetailResponse:
     verify_project_access(
-        brief_id, write=True, actor_role=x_user_role, scoped_project_id=x_project_scope
+        brief_id, write=True, actor_role=_resolve_role(authorization, x_user_role), scoped_project_id=x_project_scope
     )
     duplicated = duplicate_test_case(brief_id, test_case_id)
     if not duplicated:
@@ -377,11 +401,12 @@ def duplicate_single_test_case(
 def remove_test_case(
     brief_id: str,
     test_case_id: str,
+    authorization: Optional[str] = Header(default=None),
     x_user_role: Optional[str] = Header(default=None),
     x_project_scope: Optional[str] = Header(default=None),
 ) -> dict:
     verify_project_access(
-        brief_id, write=True, actor_role=x_user_role, scoped_project_id=x_project_scope
+        brief_id, write=True, actor_role=_resolve_role(authorization, x_user_role), scoped_project_id=x_project_scope
     )
     deleted = delete_test_case(brief_id, test_case_id)
     if not deleted:

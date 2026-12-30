@@ -180,6 +180,27 @@ def init_db(db_path: Optional[str] = None) -> None:
             "CREATE INDEX IF NOT EXISTS idx_tc_proposals_brief ON test_case_proposals (brief_id, status)"
         )
 
+        # Auth: Users supporting both roles ('owner' = full access, 'viewer' = read-only)
+        # and both local email/password + Google OAuth authentication.
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id TEXT PRIMARY KEY,
+                email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                full_name TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'owner',
+                auth_provider TEXT NOT NULL DEFAULT 'local',
+                google_sub TEXT NOT NULL DEFAULT '',
+                password_hash TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+            """
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_users_email ON users (email COLLATE NOCASE)"
+        )
+
         conn.commit()
     finally:
         conn.close()

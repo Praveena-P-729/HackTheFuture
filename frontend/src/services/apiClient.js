@@ -42,14 +42,22 @@ export async function apiRequest(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;
   let response;
 
+  let token = "";
+  try {
+    token = window.localStorage.getItem("briefready_access_token") || "";
+  } catch {
+    token = "";
+  }
+
   try {
     response = await fetch(url, {
+      ...options,
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options.headers || {}),
       },
-      ...options,
     });
   } catch {
     throw new Error(

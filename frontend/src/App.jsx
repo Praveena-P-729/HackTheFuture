@@ -1,21 +1,33 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MainLayout } from "./layouts/MainLayout";
 import { AnalysisResultsPage } from "./pages/AnalysisResultsPage";
 import { ClarificationQuestionsPage } from "./pages/ClarificationQuestionsPage";
 import { HowItWorksPage } from "./pages/HowItWorksPage";
+import { LoginPage } from "./pages/LoginPage";
 import { NewAnalysisPage } from "./pages/NewAnalysisPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { ProjectBriefPage } from "./pages/ProjectBriefPage";
 import { RecentBriefsPage } from "./pages/RecentBriefsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TestCasesPage } from "./pages/TestCasesPage";
+import {
+  clearSession,
+  fetchCurrentUser,
+  getStoredToken,
+  getStoredUser,
+  saveSession,
+} from "./services/authService";
 import { NAV_ITEMS } from "./utils/constants";
 
 /**
- * Root application component managing unified navigation and preserved workflow
- * state across Modules 1–11 (preventing unnecessary repeated AI requests).
+ * Root application component managing authentication, unified navigation, and
+ * preserved workflow state across all BriefReady modules.
  */
 export default function App() {
+  const [authUser, setAuthUser] = useState(() =>
+    getStoredToken() ? getStoredUser() : null
+  );
+  const [authChecked, setAuthChecked] = useState(() => !getStoredToken());
   const [activePage, setActivePage] = useState("overview");
   const [analysisResult, setAnalysisResult] = useState(null);
   const [questionsData, setQuestionsData] = useState(null);
@@ -186,11 +198,58 @@ export default function App() {
           : "new-analysis"
         : activePage;
 
+  useEffect(() => {
+    const token = getStoredToken();
+    if (!token) {
+      setAuthChecked(true);
+      return;
+    }
+    let active = true;
+    fetchCurrentUser()
+      .then((res) => {
+        if (!active) return;
+        setAuthUser(res.data);
+      })
+      .catch(() => {
+        if (!active) return;
+        clearSession();
+        setAuthUser(null);
+      })
+      .finally(() => {
+        if (active) setAuthChecked(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function handleAuthenticated(accessToken, user) {
+    saveSession(accessToken, user);
+    setAuthUser(user);
+    setAuthChecked(true);
+  }
+
+  function handleLogout() {
+    clearSession();
+    setAuthUser(null);
+    setActivePage("overview");
+  }
+
+  if (!authChecked) {
+    return null;
+  }
+
+  if (!authUser) {
+    return <LoginPage onAuthenticated={handleAuthenticated} />;
+  }
+
   return (
     <MainLayout
       activePage={sidebarActivePage}
       pageTitle={currentNav.title}
       onNavigate={setActivePage}
+      user={authUser}
+      onLogout={handleLogout}
     >
       {renderPage()}
     </MainLayout>

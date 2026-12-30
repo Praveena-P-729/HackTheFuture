@@ -6,7 +6,7 @@ import "./MainLayout.css";
 /**
  * Application shell combining the sidebar, topbar, and main content area.
  */
-export function MainLayout({ activePage, pageTitle, onNavigate, children }) {
+export function MainLayout({ activePage, pageTitle, onNavigate, user, onLogout, children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -22,6 +22,8 @@ export function MainLayout({ activePage, pageTitle, onNavigate, children }) {
         <Topbar
           title={pageTitle}
           onOpenMenu={() => setMobileMenuOpen(true)}
+          user={user}
+          onLogout={onLogout}
         />
         <main className="app-shell__main">{children}</main>
       </div>

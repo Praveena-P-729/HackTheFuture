@@ -1,11 +1,13 @@
 import { APP_NAME, APP_TAGLINE } from "../utils/constants";
+import { Button } from "./Button";
 import { MenuIcon } from "./Icons";
+import { StatusBadge } from "./StatusBadge";
 import "./Topbar.css";
 
 /**
- * Top application bar showing current page breadcrumb/title and mobile menu trigger.
+ * Top application bar showing breadcrumb/title, active user role, sign out, and mobile menu trigger.
  */
-export function Topbar({ title, onOpenMenu }) {
+export function Topbar({ title, onOpenMenu, user, onLogout }) {
   return (
     <header className="topbar">
       <div className="topbar__left">
@@ -28,7 +30,22 @@ export function Topbar({ title, onOpenMenu }) {
         </div>
       </div>
 
-      <div className="topbar__description">{APP_TAGLINE}</div>
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+        {user ? (
+          <>
+            <StatusBadge
+              status={user.role === "owner" ? "success" : "info"}
+              label={user.role === "owner" ? "Owner" : "Viewer"}
+            />
+            <span className="topbar__description">{user.full_name}</span>
+            <Button variant="secondary" onClick={onLogout}>
+              Sign Out
+            </Button>
+          </>
+        ) : (
+          <div className="topbar__description">{APP_TAGLINE}</div>
+        )}
+      </div>
     </header>
   );
 }

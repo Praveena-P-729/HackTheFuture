@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.auth import router as auth_router
 from app.api.briefs import router as briefs_router
 from app.api.orchestration import router as orchestration_router
 from app.api.requests import router as requests_router
@@ -42,7 +43,7 @@ def create_application() -> FastAPI:
         allow_origins=settings.cors_origins_list,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "Accept"],
+        allow_headers=["Content-Type", "Accept", "Authorization", "X-User-Role", "X-Project-Scope"],
     )
 
     rate_buckets: dict[str, deque[float]] = defaultdict(deque)
@@ -94,6 +95,7 @@ def create_application() -> FastAPI:
         )
 
     application.include_router(api_router, prefix=settings.api_v1_prefix)
+    application.include_router(auth_router, prefix="/api/auth", tags=["Auth"])
     application.include_router(
         requests_router, prefix="/api/requests", tags=["Requests"]
     )
