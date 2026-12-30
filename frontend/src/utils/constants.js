@@ -29,6 +29,12 @@ export const NAV_ITEMS = [
     subtitle: "Saved and generated project briefs",
   },
   {
+    id: "test-cases",
+    label: "Test Cases",
+    title: "Test Cases",
+    subtitle: "Requirement-to-test case generation, traceability & coverage",
+  },
+  {
     id: "how-it-works",
     label: "How It Works",
     title: "How It Works",

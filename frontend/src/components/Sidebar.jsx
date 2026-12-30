@@ -2,6 +2,7 @@ import { APP_NAME, NAV_ITEMS } from "../utils/constants";
 import {
   AnalysisIcon,
   BriefsIcon,
+  CheckCircleIcon,
   CloseIcon,
   GuideIcon,
   LogoMark,
@@ -14,6 +15,7 @@ const NAV_ICONS = {
   overview: OverviewIcon,
   "new-analysis": AnalysisIcon,
   "recent-briefs": BriefsIcon,
+  "test-cases": CheckCircleIcon,
   "how-it-works": GuideIcon,
   settings: SettingsIcon,
 };

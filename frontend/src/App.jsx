@@ -8,6 +8,7 @@ import { OverviewPage } from "./pages/OverviewPage";
 import { ProjectBriefPage } from "./pages/ProjectBriefPage";
 import { RecentBriefsPage } from "./pages/RecentBriefsPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { TestCasesPage } from "./pages/TestCasesPage";
 import { NAV_ITEMS } from "./utils/constants";
 
 /**
@@ -147,6 +148,13 @@ export default function App() {
           <RecentBriefsPage
             onCreateNewBrief={() => setActivePage("new-analysis")}
             onOpenBrief={handleOpenSavedBrief}
+          />
+        );
+      case "test-cases":
+        return (
+          <TestCasesPage
+            initialBriefId={savedBriefId || ""}
+            onOpenNewBrief={() => setActivePage("new-analysis")}
           />
         );
       case "how-it-works":

@@ -12,6 +12,7 @@ from app.api.briefs import router as briefs_router
 from app.api.orchestration import router as orchestration_router
 from app.api.requests import router as requests_router
 from app.api.router import api_router
+from app.api.test_cases import router as test_cases_router
 from app.config import get_settings
 from app.db import init_db
 
@@ -98,6 +99,9 @@ def create_application() -> FastAPI:
     )
     application.include_router(
         briefs_router, prefix="/api/briefs", tags=["Briefs"]
+    )
+    application.include_router(
+        test_cases_router, prefix="/api/briefs", tags=["Test Cases"]
     )
     application.include_router(
         orchestration_router, prefix="/api/workflow", tags=["Orchestration"]

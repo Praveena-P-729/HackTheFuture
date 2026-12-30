@@ -86,6 +86,7 @@ def create_or_update_by_request_id(
                     structured_brief = ?,
                     generation_status = ?,
                     user_modified = ?,
+                    brief_version = COALESCE(brief_version, 1) + 1,
                     updated_at = ?
                 WHERE id = ?
                 """,
@@ -105,7 +106,11 @@ def create_or_update_by_request_id(
             row = conn.execute(
                 "SELECT * FROM project_briefs WHERE id = ?", (brief_id,)
             ).fetchone()
-            return _row_to_detail(row), False
+            detail = _row_to_detail(row)
+            from app.services.test_case_service import notify_brief_updated
+
+            notify_brief_updated(brief_id, brief)
+            return detail, False
 
         brief_id = str(uuid.uuid4())
         conn.execute(
@@ -181,6 +186,7 @@ def update_brief(
                 structured_brief = ?,
                 generation_status = ?,
                 user_modified = ?,
+                brief_version = COALESCE(brief_version, 1) + 1,
                 updated_at = ?
             WHERE id = ?
             """,
@@ -200,9 +206,15 @@ def update_brief(
         row = conn.execute(
             "SELECT * FROM project_briefs WHERE id = ?", (brief_id,)
         ).fetchone()
-        return _row_to_detail(row)
+        detail = _row_to_detail(row)
     finally:
         conn.close()
+
+    # Module 18 change handling: mark linked test cases 'Needs Update' without deleting/overwriting.
+    from app.services.test_case_service import notify_brief_updated
+
+    notify_brief_updated(brief_id, brief)
+    return detail
 
 
 def delete_brief(brief_id: str) -> bool:
