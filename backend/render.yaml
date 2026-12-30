@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: briefready-api
+    name: requirement-clarity-api
     env: python
     rootDir: backend
     buildCommand: pip install -r requirements.txt
@@ -22,4 +22,4 @@ services:
       - key: AI_TIMEOUT_SECONDS
         value: "30"
       - key: DATABASE_PATH
-        value: data/briefready.db
+        value: data/app.db

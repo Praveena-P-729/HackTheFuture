@@ -10,7 +10,7 @@ from app.schemas.analysis import AnalyzeAIData
 from app.schemas.brief import AIBriefPayload
 from app.schemas.questions import ClarificationQuestion
 
-BRIEF_SYSTEM_PROMPT = """You are a senior software solutions architect for BriefReady.
+BRIEF_SYSTEM_PROMPT = """You are a senior software solutions architect .
 Combine the <client_request>, <module5_analysis>, and <module6_questions> into ONE structured,
 professional, accurate project brief in JSON.
 

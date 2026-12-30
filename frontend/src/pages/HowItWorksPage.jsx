@@ -36,13 +36,13 @@ const WORKFLOW_STEPS = [
 ];
 
 /**
- * Step-by-step guide explaining the BriefReady workflow.
+ * Step-by-step guide explaining the requirement clarification workflow.
  */
 export function HowItWorksPage({ onStartAnalysis }) {
   return (
     <div className="how-it-works">
       <PageHeading
-        title="How BriefReady Works"
+        title="How It Works"
         description="A five-step process designed to turn ambiguous client requests into clear, actionable project briefs."
         action={
           <Button variant="primary" onClick={onStartAnalysis}>

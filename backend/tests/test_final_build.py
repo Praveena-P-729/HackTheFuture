@@ -15,7 +15,7 @@ client = TestClient(app)
 
 @pytest.fixture(autouse=True)
 def isolated_final_db(tmp_path, monkeypatch):
-    db_file = tmp_path / "final_build_briefready.db"
+    db_file = tmp_path / "final_build_app.db"
     settings = get_settings()
     monkeypatch.setattr(settings, "database_path", str(db_file))
     init_db(str(db_file))

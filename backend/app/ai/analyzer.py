@@ -22,7 +22,7 @@ class InvalidAIResponseError(Exception):
     """Raised when the AI provider returns malformed or schema-invalid output."""
 
 
-SYSTEM_PROMPT = """You are a senior software requirements analyst for BriefReady.
+SYSTEM_PROMPT = """You are a senior software requirements analyst .
 Analyze the client's project request inside <client_request> and return ONLY valid JSON matching the exact schema below.
 
 SECURITY RULE:

@@ -1,4 +1,4 @@
-"""FastAPI application entry point for BriefReady."""
+"""FastAPI application entry point for Requirement Clarity."""
 
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
@@ -32,7 +32,7 @@ def create_application() -> FastAPI:
     application = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
-        description="Backend API for BriefReady – AI-Powered Project Requirement Clarification System.",
+        description="Backend API for AI-Powered Project Requirement Clarification System.",
         docs_url="/docs",
         redoc_url="/redoc",
         lifespan=lifespan,

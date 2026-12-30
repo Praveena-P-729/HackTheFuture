@@ -1,4 +1,4 @@
-"""Module 13: Central orchestration service connecting existing BriefReady modules.
+"""Central orchestration service connecting project workflow steps.
 
 Executes the complete pipeline sequentially without duplicating module logic:
   1. Request Intake & Validation (Module 4)
@@ -37,7 +37,7 @@ def _elapsed_ms(start: float) -> float:
 
 
 def run_complete_workflow(payload: OrchestrateRequestPayload) -> OrchestrateResponse:
-    """Execute the full end-to-end BriefReady pipeline in a single orchestrated call."""
+    """Execute the full end-to-end pipeline in a single orchestrated call."""
     pipeline_start = time.perf_counter()
     stages: List[PipelineStageResult] = []
     mode = payload.mode
@@ -147,9 +147,9 @@ def run_complete_workflow(payload: OrchestrateRequestPayload) -> OrchestrateResp
 
     total_ms = _elapsed_ms(pipeline_start)
     message = (
-        "Complete BriefReady workflow executed successfully using rule-based fallback mode."
+        "Complete workflow executed successfully using rule-based fallback mode."
         if mode == "rule_based"
-        else "Complete BriefReady workflow executed successfully."
+        else "Complete workflow executed successfully."
     )
 
     return OrchestrateResponse(

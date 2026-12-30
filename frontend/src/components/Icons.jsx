@@ -1,5 +1,5 @@
 /**
- * Clean, lightweight inline SVG icons for BriefReady navigation and cards.
+ * Clean, lightweight inline SVG icons for navigation and cards.
  */
 export function LogoMark() {
   return (

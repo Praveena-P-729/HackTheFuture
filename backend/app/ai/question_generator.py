@@ -8,7 +8,7 @@ from app.ai.analyzer import InvalidAIResponseError, call_llm_json
 from app.schemas.analysis import AnalyzeAIData
 from app.schemas.questions import AIQuestionsPayload
 
-QUESTION_SYSTEM_PROMPT = """You are a senior software project manager for BriefReady.
+QUESTION_SYSTEM_PROMPT = """You are a senior software project manager .
 Generate clear, non-technical client clarification questions based strictly on the provided
 <client_request> and <module5_analysis> data.
 

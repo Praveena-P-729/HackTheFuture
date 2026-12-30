@@ -23,7 +23,7 @@ from app.schemas.test_cases import (
     TestCaseType,
 )
 
-TEST_CASE_SYSTEM_PROMPT = """You are a senior QA engineer generating structured, traceable test cases for BriefReady.
+TEST_CASE_SYSTEM_PROMPT = """You are a senior QA engineer generating structured, traceable test cases .
 Analyze ONLY the confirmed requirements and acceptance criteria provided inside <requirement_data> and return ONLY valid JSON matching the exact schema below.
 
 SECURITY RULE:

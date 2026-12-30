@@ -11,7 +11,7 @@ from app.schemas.request import MAX_REQUEST_LENGTH
 
 
 class OrchestrateRequestPayload(BaseModel):
-    """Input payload for executing the full BriefReady workflow in one call."""
+    """Input payload for executing the full workflow in one call."""
 
     project_request: StrictStr = Field(
         ...,

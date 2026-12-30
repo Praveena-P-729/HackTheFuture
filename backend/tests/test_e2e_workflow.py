@@ -39,7 +39,7 @@ client = TestClient(app)
 @pytest.fixture(autouse=True)
 def isolated_db(tmp_path, monkeypatch):
     """Ensure E2E test uses an isolated SQLite database."""
-    db_file = tmp_path / "e2e_briefready.db"
+    db_file = tmp_path / "e2e_app.db"
     settings = get_settings()
     monkeypatch.setattr(settings, "database_path", str(db_file))
     init_db(str(db_file))

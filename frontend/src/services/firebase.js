@@ -68,6 +68,11 @@ export async function signInWithGoogleFirebase() {
         "This domain is not authorized in Firebase Console. Add 'localhost' and '127.0.0.1' under Authentication > Settings > Authorized domains (without http:// or port)."
       );
     }
+    if (code === "auth/configuration-not-found") {
+      throw new Error(
+        "Firebase Authentication is not enabled yet for project 'hackthefuture-9956e'. Open Firebase Console → Authentication → click 'Get started' → Sign-in method → Google → Enable → Save, then try again."
+      );
+    }
     throw new Error(
       err instanceof Error && err.message
         ? err.message

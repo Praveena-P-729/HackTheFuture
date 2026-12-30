@@ -352,7 +352,7 @@ export function TestCasesPage({ initialBriefId = "", onOpenNewBrief }) {
         />
         <EmptyState
           title="No Saved Project Briefs Yet"
-          description="Create and save a project brief first so Module 18 can generate traceable test cases from confirmed requirements."
+          description="Create and save a project brief first to generate traceable test cases from confirmed requirements."
           actionLabel="Create New Brief"
           onAction={onOpenNewBrief}
         />

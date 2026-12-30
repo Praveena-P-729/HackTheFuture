@@ -1,1 +1,1 @@
-"""BriefReady backend application package."""
+"""Requirement Clarity backend application package."""

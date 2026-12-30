@@ -1,4 +1,4 @@
-"""Module 13 REST API endpoint for central BriefReady workflow orchestration."""
+"""REST API endpoint for central workflow orchestration."""
 
 from fastapi import APIRouter, HTTPException, status
 
@@ -18,7 +18,7 @@ router = APIRouter()
     "/run",
     response_model=OrchestrateResponse,
     status_code=status.HTTP_200_OK,
-    summary="Execute the complete BriefReady workflow (Module 13 Orchestration)",
+    summary="Execute the complete workflow",
     description=(
         "Runs Request Intake → Requirement Analysis & Evidence Verification → "
         "Clarification Question Generation → Structured Project Brief Generation "
@@ -45,7 +45,7 @@ router = APIRouter()
     },
 )
 def run_workflow(payload: OrchestrateRequestPayload) -> OrchestrateResponse:
-    """Execute the full BriefReady pipeline with centralised error handling."""
+    """Execute the full pipeline with centralised error handling."""
     try:
         return run_complete_workflow(payload)
     except AIProviderUnavailableError as exc:

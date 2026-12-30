@@ -26,7 +26,7 @@ from reportlab.platypus import (
 
 from app.schemas.brief import BriefItem, ProjectBriefData
 
-# BriefReady exact colour tokens
+# Exact colour tokens
 NAVY_HEX = "#172B4D"
 TEAL_HEX = "#087F8C"
 AMBER_HEX = "#F0B35A"
@@ -85,7 +85,7 @@ def generate_pdf_bytes(brief: ProjectBriefData) -> bytes:
 
         canvas.setFont("Helvetica", 8)
         canvas.setFillColor(colors.HexColor(SECONDARY_HEX))
-        canvas.drawString(0.65 * inch, 0.45 * inch, f"BriefReady  |  {title_text[:55]}")
+        canvas.drawString(0.65 * inch, 0.45 * inch, f"{title_text[:55]}")
         canvas.drawRightString(width - 0.65 * inch, 0.45 * inch, f"Page {doc.page}")
         canvas.restoreState()
 
@@ -96,8 +96,8 @@ def generate_pdf_bytes(brief: ProjectBriefData) -> bytes:
         rightMargin=0.65 * inch,
         topMargin=0.7 * inch,
         bottomMargin=0.8 * inch,
-        title=f"BriefReady - {title_text}",
-        author="BriefReady",
+        title=f"{title_text}",
+        author="Requirement Clarity",
     )
 
     styles = getSampleStyleSheet()
@@ -168,7 +168,7 @@ def generate_pdf_bytes(brief: ProjectBriefData) -> bytes:
 
     # Cover section
     story.append(Spacer(1, 0.8 * inch))
-    story.append(Paragraph("BRIEFREADY", style_brand))
+    story.append(Paragraph("PROJECT BRIEF", style_brand))
     story.append(Paragraph("Project Brief", style_meta))
     story.append(Paragraph(_pdf_escape(title_text), style_cover_title))
     story.append(
@@ -388,11 +388,11 @@ def generate_docx_bytes(brief: ProjectBriefData) -> bytes:
     normal_style.font.size = Pt(10)
     normal_style.font.color.rgb = text_rgb
 
-    # Configure Footer with BriefReady branding + Page field
+    # Configure Footer with Page field
     section = doc.sections[0]
     footer_p = section.footer.paragraphs[0]
     footer_p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    footer_run = footer_p.add_run(f"BriefReady  |  {title_text}  |  Page ")
+    footer_run = footer_p.add_run(f"{title_text}  |  Page ")
     footer_run.font.size = Pt(8.5)
     footer_run.font.color.rgb = sec_rgb
     page_run = footer_p.add_run()
@@ -402,7 +402,7 @@ def generate_docx_bytes(brief: ProjectBriefData) -> bytes:
 
     # Cover / Header
     brand_p = doc.add_paragraph()
-    brand_run = brand_p.add_run("BRIEFREADY")
+    brand_run = brand_p.add_run("PROJECT BRIEF")
     brand_run.bold = True
     brand_run.font.size = Pt(12)
     brand_run.font.color.rgb = teal_rgb

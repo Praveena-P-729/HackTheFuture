@@ -7,9 +7,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Runtime settings for the BriefReady FastAPI service."""
+    """Runtime settings for the FastAPI service."""
 
-    app_name: str = "BriefReady API"
+    app_name: str = "Requirement Clarity API"
     app_version: str = "0.1.0"
     environment: str = "development"
     api_v1_prefix: str = "/api/v1"
@@ -25,10 +25,10 @@ class Settings(BaseSettings):
     ai_timeout_seconds: float = 30.0
 
     # Database Configuration (SQLite built-in)
-    database_path: str = "data/briefready.db"
+    database_path: str = "data/app.db"
 
     # Authentication & Google/Firebase OAuth Configuration
-    jwt_secret: str = "briefready-dev-secret-change-in-production"
+    jwt_secret: str = "app-dev-secret-change-in-production"
     jwt_expire_hours: int = 24
     google_client_id: str = ""
     firebase_web_api_key: str = ""

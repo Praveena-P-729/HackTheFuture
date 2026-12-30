@@ -8,7 +8,6 @@ import { StatusBadge } from "../components/StatusBadge";
 import { TextArea } from "../components/TextArea";
 import { analyzeProjectRequirements } from "../services/requestService";
 import {
-  APP_NAME,
   MAX_REQUEST_LENGTH,
   SAMPLE_CLIENT_REQUEST,
 } from "../utils/constants";
@@ -136,7 +135,6 @@ export function NewAnalysisPage({ initialData, onSubmitRequest }) {
   return (
     <div className="new-analysis">
       <div>
-        <span className="new-analysis__brand-tag">{APP_NAME}</span>
         <PageHeading
           title="Let's Understand Your Project"
           description="Paste your client's original project request below to identify confirmed requirements, vague statements, and missing details."

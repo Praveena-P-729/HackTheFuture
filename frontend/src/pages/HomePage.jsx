@@ -34,7 +34,7 @@ export function HomePage() {
           Convert Unclear Client Requests into Structured Project Briefs
         </h1>
         <p className="home__subtitle">
-          BriefReady provides a clean foundation for analyzing client project
+          Provides a clean foundation for analyzing client project
           requests, surfacing ambiguities, and preparing actionable project
           specifications.
         </p>

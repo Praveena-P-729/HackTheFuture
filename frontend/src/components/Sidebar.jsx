@@ -82,7 +82,7 @@ export function Sidebar({ activePage, onNavigate, isOpen, onClose }) {
         </nav>
 
         <div className="sidebar__footer">
-          BriefReady &middot; Requirement Clarity
+          Requirement Clarity
         </div>
       </aside>
     </>

@@ -15,14 +15,14 @@ export function AnalysisHandoffPage({ requestData, onEditRequest }) {
         title="Project Request Received"
         description={
           requestData.message ||
-          "Your original client project request has been validated by the backend and is ready for the next module."
+          "Your original client project request has been validated by the backend and is ready for requirement analysis."
         }
         action={<StatusBadge status="success" label={requestData.status || "received"} />}
       />
 
       <Card
         title={requestData.projectTitle || "Submitted Project Request"}
-        action={<StatusBadge status="info" label="Ready for Module 05" />}
+        action={<StatusBadge status="info" label="Validated" />}
       >
         <div className="handoff__request-box">{requestData.originalRequest}</div>
 

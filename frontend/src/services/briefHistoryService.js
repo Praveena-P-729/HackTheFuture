@@ -77,7 +77,7 @@ export async function deleteSavedBrief(briefId) {
     response = await fetch(url, { method: "DELETE" });
   } catch {
     throw new Error(
-      "Unable to reach the BriefReady backend server. Please try again."
+      "Unable to reach the backend server. Please try again."
     );
   }
 

@@ -127,7 +127,7 @@ export async function downloadTestCasesCsv(briefId, filters = {}, access = {}) {
   const blob = await response.blob();
   const disposition = response.headers.get("Content-Disposition") || "";
   const match = disposition.match(/filename="?([^"]+)"?/i);
-  const filename = match && match[1] ? match[1] : "BriefReady_Test_Cases.csv";
+  const filename = match && match[1] ? match[1] : "Test_Cases.csv";
   const objectUrl = window.URL.createObjectURL(blob);
   try {
     const link = document.createElement("a");

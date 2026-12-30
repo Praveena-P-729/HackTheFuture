@@ -78,9 +78,9 @@ def _sample_brief_payload(title: str = "E-Commerce & Retail Portal (v2)") -> dic
 def test_filename_sanitization() -> None:
     assert (
         build_export_filename("../../E-Commerce & Portal!!", "pdf")
-        == "BriefReady_E_Commerce_Portal_Project_Brief.pdf"
+        == "E_Commerce_Portal_Project_Brief.pdf"
     )
-    assert build_export_filename("   ", "docx") == "BriefReady_Project_Project_Brief.docx"
+    assert build_export_filename("   ", "docx") == "Project_Project_Brief.docx"
 
 
 def test_export_pdf_success() -> None:
@@ -90,7 +90,7 @@ def test_export_pdf_success() -> None:
     )
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/pdf"
-    assert "BriefReady_E_Commerce_Retail_Portal_v2_Project_Brief.pdf" in response.headers[
+    assert "E_Commerce_Retail_Portal_v2_Project_Brief.pdf" in response.headers[
         "content-disposition"
     ]
     assert response.content.startswith(b"%PDF-")
@@ -108,7 +108,7 @@ def test_export_docx_success_and_contains_edited_content() -> None:
         response.headers["content-type"]
         == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     )
-    assert "BriefReady_Edited_Clinic_Portal_Project_Brief.docx" in response.headers[
+    assert "Edited_Clinic_Portal_Project_Brief.docx" in response.headers[
         "content-disposition"
     ]
 

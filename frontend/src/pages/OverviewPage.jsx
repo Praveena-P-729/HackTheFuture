@@ -56,7 +56,7 @@ const CAPABILITIES = [
 ];
 
 /**
- * Landing dashboard overview page for BriefReady.
+ * Landing dashboard overview page.
  */
 export function OverviewPage({ onCreateNewBrief, onViewHowItWorks }) {
   return (
@@ -80,10 +80,10 @@ export function OverviewPage({ onCreateNewBrief, onViewHowItWorks }) {
         </div>
       </section>
 
-      <section aria-labelledby="how-briefready-works">
+      <section aria-labelledby="how-it-works">
         <div className="overview-section__header">
-          <h2 id="how-briefready-works" className="overview-section__title">
-            How BriefReady Works
+          <h2 id="how-it-works" className="overview-section__title">
+            How It Works
           </h2>
           <p className="overview-section__subtitle">
             A structured three-stage workflow from raw client request to

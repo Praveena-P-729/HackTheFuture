@@ -11,4 +11,4 @@ def build_export_filename(project_title: str, extension: str) -> str:
     if not cleaned:
         cleaned = "Project"
     cleaned = cleaned[:60].rstrip("_")
-    return f"BriefReady_{cleaned}_Project_Brief.{ext}"
+    return f"{cleaned}_Project_Brief.{ext}"

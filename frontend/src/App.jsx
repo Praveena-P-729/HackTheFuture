@@ -22,7 +22,7 @@ import { NAV_ITEMS } from "./utils/constants";
 
 /**
  * Root application component managing authentication, unified navigation, and
- * preserved workflow state across all BriefReady modules.
+ * preserved workflow state across all workflow stages.
  */
 export default function App() {
   const [authUser, setAuthUser] = useState(() =>

@@ -169,7 +169,7 @@ export async function exportProjectBrief(requestId, briefData, format) {
     });
   } catch {
     throw new Error(
-      "Unable to reach the BriefReady backend server. Please verify the server is running and try again."
+      "Unable to reach the backend server. Please verify the server is running and try again."
     );
   }
 
@@ -180,7 +180,7 @@ export async function exportProjectBrief(requestId, briefData, format) {
   }
 
   const blob = await response.blob();
-  const fallbackName = `BriefReady_Project_Brief.${safeFormat}`;
+  const fallbackName = `Project_Brief.${safeFormat}`;
   const filename = parseFilenameFromHeader(
     response.headers.get("Content-Disposition"),
     fallbackName

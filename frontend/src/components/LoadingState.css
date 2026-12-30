@@ -17,7 +17,7 @@
   border: 3px solid var(--color-border);
   border-top-color: var(--color-teal);
   border-radius: 50%;
-  animation: briefready-spin 0.8s linear infinite;
+  animation: app-spin 0.8s linear infinite;
 }
 
 .loading-state__label {
@@ -25,7 +25,7 @@
   color: var(--color-text-secondary);
 }
 
-@keyframes briefready-spin {
+@keyframes app-spin {
   to {
     transform: rotate(360deg);
   }

@@ -15,7 +15,7 @@ client = TestClient(app)
 @pytest.fixture(autouse=True)
 def isolated_db(tmp_path, monkeypatch):
     """Use a fresh temporary SQLite DB for every test."""
-    db_file = tmp_path / "test_briefready.db"
+    db_file = tmp_path / "test_app.db"
     settings = get_settings()
     monkeypatch.setattr(settings, "database_path", str(db_file))
     init_db(str(db_file))

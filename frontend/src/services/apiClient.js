@@ -44,7 +44,7 @@ export async function apiRequest(endpoint, options = {}) {
 
   let token = "";
   try {
-    token = window.localStorage.getItem("briefready_access_token") || "";
+    token = window.localStorage.getItem("app_access_token") || "";
   } catch {
     token = "";
   }
@@ -61,7 +61,7 @@ export async function apiRequest(endpoint, options = {}) {
     });
   } catch {
     throw new Error(
-      "Unable to reach the BriefReady backend server. Please verify the server is running and check your connection."
+      "Unable to reach the backend server. Please verify the server is running and check your connection."
     );
   }
 

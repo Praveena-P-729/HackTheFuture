@@ -1,8 +1,8 @@
-# BriefReady – AI-Powered Project Requirement Clarification System
+# AI-Powered Project Requirement Clarification System
 
 **HACKTHE FUTURE Hackathon Project (Modules 1–12 + Phase 13 QA Complete)**
 
-BriefReady is a full-stack web application that converts unclear, unstructured client project requests into clear, evidence-backed, editable, and exportable project briefs.
+This is a full-stack web application that converts unclear, unstructured client project requests into clear, evidence-backed, editable, and exportable project briefs.
 
 ---
 
@@ -12,7 +12,7 @@ Freelancers, developers, and small software teams frequently receive vague or in
 
 ## 2. Proposed Solution
 
-BriefReady guides teams through a structured requirement-clarification workflow:
+The platform guides teams through a structured requirement-clarification workflow:
 
 1. Capture and validate the original client request without losing wording.
 2. Run AI-powered requirement extraction with **evidence verification** (confirmed items must quote exact text from the original request).
@@ -111,18 +111,18 @@ copy .env.example .env
 | `AI_MODEL` | Model name | `gpt-4o-mini` / `gemini-2.0-flash` |
 | `AI_BASE_URL` | Base URL for OpenAI-compatible APIs | `https://api.openai.com/v1` |
 | `AI_TIMEOUT_SECONDS` | Request timeout in seconds | `30` |
-| `DATABASE_PATH` | SQLite file path relative to `backend/` | `data/briefready.db` |
+| `DATABASE_PATH` | SQLite file path relative to `backend/` | `data/app.db` |
 
 ### Frontend (`frontend/.env`)
 
 | Variable | Description | Example |
 | --- | --- | --- |
-| `VITE_APP_NAME` | Application display name | `BriefReady` |
+| `VITE_APP_NAME` | Application display name | `Requirement Clarity` |
 | `VITE_API_BASE_URL` | Backend base URL (no trailing slash) | `http://127.0.0.1:8000` |
 
 ## 8. Database Setup
 
-No external database server is required. On backend startup, FastAPI's `lifespan` hook runs `init_db()` automatically, creating the `project_briefs` table and indexes in `backend/data/briefready.db`.
+No external database server is required. On backend startup, FastAPI's `lifespan` hook runs `init_db()` automatically, creating the `project_briefs` table and indexes in `backend/data/app.db`.
 
 ## 9. Running Locally
 

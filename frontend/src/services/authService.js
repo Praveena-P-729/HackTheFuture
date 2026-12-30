@@ -1,7 +1,7 @@
 import { apiRequest } from "./apiClient";
 
-const TOKEN_KEY = "briefready_access_token";
-const USER_KEY = "briefready_user";
+const TOKEN_KEY = "app_access_token";
+const USER_KEY = "app_user";
 
 export function getStoredToken() {
   try {
