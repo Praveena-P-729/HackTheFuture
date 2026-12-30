@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "../components/Button";
 import { LogoMark } from "../components/Icons";
 import { InputField } from "../components/InputField";
 import {
   fetchAuthConfig,
   loginWithEmail,
-  loginWithGoogle,
+  loginWithFirebaseGoogle,
   registerAccount,
 } from "../services/authService";
+import {
+  isFirebaseConfigured,
+  signInWithGoogleFirebase,
+} from "../services/firebase";
 import { APP_NAME, APP_TAGLINE } from "../utils/constants";
 import "./LoginPage.css";
 
@@ -24,32 +28,9 @@ const ROLES = [
   },
 ];
 
-function loadGoogleScript() {
-  return new Promise((resolve, reject) => {
-    if (window.google?.accounts?.id) {
-      resolve(true);
-      return;
-    }
-    const existing = document.querySelector('script[data-google-gsi="true"]');
-    if (existing) {
-      existing.addEventListener("load", () => resolve(true));
-      existing.addEventListener("error", () => reject(new Error("Failed to load Google Sign-In.")));
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
-    script.async = true;
-    script.defer = true;
-    script.dataset.googleGsi = "true";
-    script.onload = () => resolve(true);
-    script.onerror = () => reject(new Error("Failed to load Google Sign-In script."));
-    document.head.appendChild(script);
-  });
-}
-
 /**
  * Login & Registration page supporting both roles (Project Owner & Reviewer/Viewer)
- * and Google Identity Services authentication.
+ * and "Continue with Google" powered by Firebase Authentication.
  */
 export function LoginPage({ onAuthenticated }) {
   const [mode, setMode] = useState("login"); // "login" | "register"
@@ -59,76 +40,25 @@ export function LoginPage({ onAuthenticated }) {
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [backendFirebaseReady, setBackendFirebaseReady] = useState(false);
 
-  const [googleClientId, setGoogleClientId] = useState(
-    import.meta.env.VITE_GOOGLE_CLIENT_ID || ""
-  );
-  const [googleEnabled, setGoogleEnabled] = useState(false);
-  const googleBtnRef = useRef(null);
-  const roleRef = useRef(role);
-  roleRef.current = role;
+  const clientFirebaseReady = isFirebaseConfigured();
 
   useEffect(() => {
     let mounted = true;
     fetchAuthConfig()
       .then((res) => {
         if (!mounted) return;
-        const cfg = res?.data;
-        const id = cfg?.google_client_id || import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
-        setGoogleClientId(id);
-        setGoogleEnabled(Boolean(cfg?.google_enabled && id));
+        setBackendFirebaseReady(Boolean(res?.data?.firebase_google_enabled));
       })
       .catch(() => {
         if (!mounted) return;
-        setGoogleEnabled(false);
+        setBackendFirebaseReady(false);
       });
     return () => {
       mounted = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!googleEnabled || !googleClientId || !googleBtnRef.current) return;
-    let active = true;
-    loadGoogleScript()
-      .then(() => {
-        if (!active || !window.google?.accounts?.id || !googleBtnRef.current) return;
-        window.google.accounts.id.initialize({
-          client_id: googleClientId,
-          callback: async (response) => {
-            if (!response?.credential) return;
-            setError("");
-            setIsSubmitting(true);
-            try {
-              const res = await loginWithGoogle({
-                idToken: response.credential,
-                role: roleRef.current,
-              });
-              onAuthenticated(res.data.access_token, res.data.user);
-            } catch (err) {
-              setError(
-                err instanceof Error ? err.message : "Google Sign-In failed."
-              );
-            } finally {
-              setIsSubmitting(false);
-            }
-          },
-        });
-        googleBtnRef.current.innerHTML = "";
-        window.google.accounts.id.renderButton(googleBtnRef.current, {
-          theme: "outline",
-          size: "large",
-          width: 380,
-          text: "continue_with",
-        });
-      })
-      .catch(() => {
-        if (active) setGoogleEnabled(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [googleEnabled, googleClientId, onAuthenticated]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -157,6 +87,29 @@ export function LoginPage({ onAuthenticated }) {
     }
   }
 
+  async function handleGoogleFirebaseClick() {
+    setError("");
+    if (!clientFirebaseReady || !backendFirebaseReady) {
+      setError(
+        "Firebase Google Sign-In is ready but not yet configured. Add VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, and VITE_FIREBASE_APP_ID in frontend/.env, plus FIREBASE_WEB_API_KEY in backend/.env, then restart the servers."
+      );
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const { idToken } = await signInWithGoogleFirebase();
+      const res = await loginWithFirebaseGoogle({ idToken, role });
+      onAuthenticated(res.data.access_token, res.data.user);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Firebase Google Sign-In failed."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <div className="login-page">
       <div className="login-card">
@@ -168,33 +121,31 @@ export function LoginPage({ onAuthenticated }) {
           </div>
         </div>
 
-        <div>
-          <div className="login-tabs" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "login"}
-              className={`login-tab ${mode === "login" ? "login-tab--active" : ""}`}
-              onClick={() => {
-                setMode("login");
-                setError("");
-              }}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "register"}
-              className={`login-tab ${mode === "register" ? "login-tab--active" : ""}`}
-              onClick={() => {
-                setMode("register");
-                setError("");
-              }}
-            >
-              Create Account
-            </button>
-          </div>
+        <div className="login-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "login"}
+            className={`login-tab ${mode === "login" ? "login-tab--active" : ""}`}
+            onClick={() => {
+              setMode("login");
+              setError("");
+            }}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "register"}
+            className={`login-tab ${mode === "register" ? "login-tab--active" : ""}`}
+            onClick={() => {
+              setMode("register");
+              setError("");
+            }}
+          >
+            Create Account
+          </button>
         </div>
 
         <div>
@@ -206,7 +157,9 @@ export function LoginPage({ onAuthenticated }) {
               marginBottom: "8px",
             }}
           >
-            {mode === "register" ? "Select Your Role" : "Role (used for new Google accounts)"}
+            {mode === "register"
+              ? "Select Your Role"
+              : "Role (used for new Google accounts)"}
           </div>
           <div className="login-role-grid">
             {ROLES.map((item) => (
@@ -257,7 +210,9 @@ export function LoginPage({ onAuthenticated }) {
             id="auth-password"
             type="password"
             label="Password"
-            placeholder={mode === "register" ? "Minimum 6 characters" : "Enter your password"}
+            placeholder={
+              mode === "register" ? "Minimum 6 characters" : "Enter your password"
+            }
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -281,26 +236,20 @@ export function LoginPage({ onAuthenticated }) {
         <div className="login-divider">OR</div>
 
         <div className="login-google-wrap">
-          {googleEnabled ? (
-            <div ref={googleBtnRef} />
-          ) : (
+          <Button
+            type="button"
+            variant="secondary"
+            className="login-submit-btn"
+            onClick={handleGoogleFirebaseClick}
+            disabled={isSubmitting}
+          >
+            Continue with Google (Firebase)
+          </Button>
+          {(!clientFirebaseReady || !backendFirebaseReady) && (
             <div className="login-google-note">
-              <Button
-                type="button"
-                variant="secondary"
-                className="login-submit-btn"
-                onClick={() =>
-                  setError(
-                    "Google Sign-In is ready but not yet configured. Add GOOGLE_CLIENT_ID in backend/.env and VITE_GOOGLE_CLIENT_ID in frontend/.env, then restart the servers."
-                  )
-                }
-              >
-                Continue with Google
-              </Button>
-              <div style={{ marginTop: "6px" }}>
-                Requires <code>GOOGLE_CLIENT_ID</code> in <code>backend/.env</code> &amp;{" "}
-                <code>VITE_GOOGLE_CLIENT_ID</code> in <code>frontend/.env</code>.
-              </div>
+              Configure <code>VITE_FIREBASE_*</code> in{" "}
+              <code>frontend/.env</code> and <code>FIREBASE_WEB_API_KEY</code> in{" "}
+              <code>backend/.env</code> to enable live Firebase Google Sign-In.
             </div>
           )}
         </div>

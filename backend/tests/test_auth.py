@@ -191,3 +191,48 @@ def test_google_auth_verified_token_creates_and_signs_in_user(client: TestClient
     assert data["user"]["role"] == "viewer"
     assert data["user"]["auth_provider"] == "google"
     assert data["access_token"]
+
+
+def test_firebase_google_auth_unconfigured_returns_503(client: TestClient, monkeypatch):
+    monkeypatch.setenv("FIREBASE_WEB_API_KEY", "")
+    get_settings.cache_clear()
+    cfg = client.get("/api/auth/config").json()["data"]
+    assert cfg["firebase_google_enabled"] is False
+
+    res = client.post(
+        "/api/auth/firebase-google",
+        json={"id_token": "x" * 40, "role": "owner"},
+    )
+    assert res.status_code == 503
+
+
+def test_firebase_google_auth_verified_token_creates_user(client: TestClient, monkeypatch):
+    monkeypatch.setenv("FIREBASE_WEB_API_KEY", "AIzaMockFirebaseWebKey123456")
+    get_settings.cache_clear()
+
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.json.return_value = {
+        "users": [
+            {
+                "localId": "fb-uid-999",
+                "email": "fbuser@example.com",
+                "emailVerified": True,
+                "displayName": "Firebase Google User",
+            }
+        ]
+    }
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value.post.return_value = mock_resp
+
+    with patch("app.services.auth_service.httpx.Client", return_value=mock_client):
+        res = client.post(
+            "/api/auth/firebase-google",
+            json={"id_token": "valid-mock-firebase-id-token-123456", "role": "owner"},
+        )
+    assert res.status_code == 200, res.text
+    data = res.json()["data"]
+    assert data["user"]["email"] == "fbuser@example.com"
+    assert data["user"]["role"] == "owner"
+    assert data["user"]["auth_provider"] == "google"
+    assert data["access_token"]

@@ -17,6 +17,7 @@ import {
   getStoredUser,
   saveSession,
 } from "./services/authService";
+import { signOutFirebase } from "./services/firebase";
 import { NAV_ITEMS } from "./utils/constants";
 
 /**
@@ -231,6 +232,7 @@ export default function App() {
 
   function handleLogout() {
     clearSession();
+    signOutFirebase();
     setAuthUser(null);
     setActivePage("overview");
   }

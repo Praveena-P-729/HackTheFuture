@@ -317,3 +317,95 @@ def authenticate_or_create_google_user(id_token: str, role: str) -> AuthData:
         conn.close()
 
     return AuthData(access_token=create_access_token(user), user=user)
+
+
+def verify_firebase_id_token(id_token: str) -> dict:
+    """Verify a Firebase Auth ID token server-side via Google Identity Toolkit."""
+    settings = get_settings()
+    api_key = settings.firebase_web_api_key.strip()
+    if not api_key:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "Firebase Google Sign-In is not configured on the server. "
+                "Set FIREBASE_WEB_API_KEY in backend/.env and the VITE_FIREBASE_* keys in frontend/.env."
+            ),
+        )
+
+    try:
+        with httpx.Client(timeout=10.0) as client:
+            resp = client.post(
+                f"https://identitytoolkit.googleapis.com/v1/accounts:lookup?key={api_key}",
+                json={"idToken": id_token},
+            )
+    except httpx.RequestError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Unable to reach Firebase authentication service.",
+        ) from exc
+
+    if resp.status_code != 200:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired Firebase ID token.",
+        )
+
+    users = resp.json().get("users") or []
+    if not users:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Firebase token did not resolve to a user account.",
+        )
+
+    info = users[0]
+    email = str(info.get("email") or "").strip().lower()
+    if not email:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Firebase account did not include an email address.",
+        )
+    if not info.get("emailVerified", False):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Google account email is not verified.",
+        )
+    return {
+        "email": email,
+        "sub": str(info.get("localId") or ""),
+        "name": str(info.get("displayName") or email.split("@")[0]).strip(),
+    }
+
+
+def authenticate_or_create_firebase_user(id_token: str, role: str) -> AuthData:
+    """Verify a Firebase ID token and sign in or create the corresponding user record."""
+    info = verify_firebase_id_token(id_token)
+    email = info["email"]
+    sub = info["sub"]
+    full_name = info["name"]
+    now = _utcnow()
+
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            "SELECT * FROM users WHERE email = ? COLLATE NOCASE", (email,)
+        ).fetchone()
+        if row:
+            user = _row_to_user(row)
+        else:
+            user_id = str(uuid.uuid4())
+            conn.execute(
+                """
+                INSERT INTO users (
+                    id, email, full_name, role, auth_provider, google_sub,
+                    password_hash, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, 'google', ?, '', ?, ?)
+                """,
+                (user_id, email, full_name, role, sub, now, now),
+            )
+            conn.commit()
+            created = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+            user = _row_to_user(created)
+    finally:
+        conn.close()
+
+    return AuthData(access_token=create_access_token(user), user=user)

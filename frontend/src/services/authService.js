@@ -71,3 +71,10 @@ export function loginWithGoogle({ idToken, role }) {
 export function fetchCurrentUser() {
   return apiRequest("/api/auth/me");
 }
+
+export function loginWithFirebaseGoogle({ idToken, role }) {
+  return apiRequest("/api/auth/firebase-google", {
+    method: "POST",
+    body: JSON.stringify({ id_token: idToken, role }),
+  });
+}

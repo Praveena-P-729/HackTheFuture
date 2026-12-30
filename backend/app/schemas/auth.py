@@ -86,8 +86,9 @@ class UserResponse(BaseModel):
 
 
 class AuthConfigData(BaseModel):
-    google_enabled: bool
+    google_enabled: bool = False
     google_client_id: str = ""
+    firebase_google_enabled: bool = False
 
 
 class AuthConfigResponse(BaseModel):

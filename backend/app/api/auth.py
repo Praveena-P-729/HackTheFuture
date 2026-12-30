@@ -15,6 +15,7 @@ from app.schemas.auth import (
     UserResponse,
 )
 from app.services.auth_service import (
+    authenticate_or_create_firebase_user,
     authenticate_or_create_google_user,
     authenticate_user,
     get_user_from_auth_header,
@@ -32,10 +33,12 @@ router = APIRouter()
 def auth_config() -> AuthConfigResponse:
     settings = get_settings()
     client_id = settings.google_client_id.strip()
+    firebase_key = settings.firebase_web_api_key.strip()
     return AuthConfigResponse(
         data=AuthConfigData(
             google_enabled=bool(client_id),
             google_client_id=client_id,
+            firebase_google_enabled=bool(firebase_key),
         )
     )
 
@@ -101,3 +104,19 @@ def read_me(authorization: Optional[str] = Header(default=None)) -> UserResponse
             detail="Authentication required.",
         )
     return UserResponse(message="Authenticated user loaded.", data=user)
+
+
+@router.post(
+    "/firebase-google",
+    response_model=AuthResponse,
+    summary="Sign in or register with a verified Firebase Auth Google ID token",
+)
+def firebase_google_sign_in(payload: GoogleAuthPayload) -> AuthResponse:
+    auth_data = authenticate_or_create_firebase_user(
+        id_token=payload.id_token,
+        role=payload.role,
+    )
+    return AuthResponse(
+        message="Signed in with Google (Firebase) successfully.",
+        data=auth_data,
+    )
